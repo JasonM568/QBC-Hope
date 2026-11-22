@@ -180,10 +180,11 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public.profiles (id, display_name, email, role)
+  INSERT INTO public.profiles (id, display_name, nickname, email, role)
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'display_name', ''),
+    NEW.raw_user_meta_data->>'nickname',
     NEW.email,
     COALESCE(NEW.raw_user_meta_data->>'role', 'student')
   );
