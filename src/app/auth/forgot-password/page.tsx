@@ -24,7 +24,12 @@ export default function ForgotPasswordPage() {
     });
 
     if (error) {
-      setError(error.message);
+      const waitMatch = error.message.match(/after (\d+) seconds/);
+      setError(
+        waitMatch
+          ? `請求太頻繁，請等 ${waitMatch[1]} 秒後再試一次`
+          : error.message
+      );
     } else {
       setSent(true);
     }
