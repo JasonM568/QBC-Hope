@@ -71,6 +71,12 @@ export default async function AdminPage() {
             >
               ✦ 點數管理
             </Link>
+            <Link
+              href="/admin/scanner"
+              className="rounded-md border border-gold/50 bg-gold/10 px-4 py-2 text-sm text-gold hover:bg-gold/20 transition"
+            >
+              ✦ 人生掃描儀
+            </Link>
           </div>
         </div>
         <AdminPanel

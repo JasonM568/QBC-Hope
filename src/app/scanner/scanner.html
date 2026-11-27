@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人生掃描儀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="/scanner/config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 安靜、神祕、精準：像一台會呼吸的儀器
+   IDEA: 一台東方能量掃描儀：蓮花曼陀羅是鏡頭，掃描光束緩緩掃過，七脈輪在軌道上運行
+   PICTURE: 金色線描曼陀羅＋粒子光塵＋旋轉掃描光；抽牌是一排覆蓋的牌卡，親手翻開
+   COLOUR and TYPE: 近黑紫底、金 #F2C230、朱砂 #e2553c、七脈輪色作為資料點；Noto Serif TC 標題，Noto Sans TC 介面，霞鶩文楷寫牌文與真言
+   LAYOUT: 中軸對稱，曼陀羅居中，兩側是儀表數據；殿是帶角框的玻璃面板；儀式與翻牌全螢幕 */
+:root{color-scheme:dark;--bg:#07060b;--p1:rgba(24,19,34,.62);--p2:#110e19;--ink:#f1ead9;--dim:#a99f8c;--gold:#F2C230;--gold2:#b48a26;--line:rgba(242,194,48,.22);--red:#e2553c;--serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--kai:"LXGW WenKai TC","Kaiti TC",var(--serif)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--sans);overflow-x:clip;
+ background-image:radial-gradient(ellipse 70% 45% at 50% 8%,#2a1f3d55 0,transparent 70%),radial-gradient(ellipse 60% 40% at 50% 30%,#f2c23012 0,transparent 70%),linear-gradient(rgba(242,194,48,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(242,194,48,.035) 1px,transparent 1px);background-size:auto,auto,48px 48px,48px 48px}
+a{color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.num-t{font-variant-numeric:tabular-nums}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.top{position:sticky;top:0;z-index:20;background:rgba(7,6,11,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px max(4vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:900 18px/1 var(--serif);letter-spacing:.1em;margin-inline-end:auto}
+.brand svg{width:30px;height:30px}
+nav.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%}nav.links::-webkit-scrollbar{display:none}nav.links a{flex:none}
+nav.links a{color:var(--dim);text-decoration:none;padding:10px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+nav.links a:hover{color:var(--gold)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--p2)}
+.seg button{border:0;background:none;padding:8px 13px;border-radius:999px;min-height:38px;color:var(--dim);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#140f04;font-weight:700}
+/* hero */
+.hero{position:relative;overflow:hidden;padding:clamp(18px,3vw,40px) max(4vw,14px) clamp(28px,4vw,48px)}
+#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px) minmax(0,1fr);gap:clamp(12px,3vw,40px);align-items:center;max-width:1180px;margin:0 auto}
+.lens{position:relative;aspect-ratio:1/1;width:100%;max-height:min(64vh,560px);margin:0 auto}
+.lens .mandala,.lens .beam{position:absolute;inset:0}
+.mandala svg{width:100%;height:100%;overflow:visible}
+.m-a{transform-origin:300px 300px;animation:spin 160s linear infinite}
+.m-b{transform-origin:300px 300px;animation:spin 70s linear infinite reverse}
+.m-c{transform-origin:300px 300px;animation:spin 46s linear infinite}
+.m-lotus{animation:breathe 7s ease-in-out infinite}
+.beam{border-radius:50%;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(242,194,48,.0) 300deg,rgba(242,194,48,.22) 356deg,rgba(255,236,170,.5) 360deg);-webkit-mask:radial-gradient(circle,#000 0 47%,transparent 48%);mask:radial-gradient(circle,#000 0 47%,transparent 48%);animation:spin 7s linear infinite;mix-blend-mode:screen}
+.core-orb{position:absolute;left:50%;top:50%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff6d6 0,#f2c230 35%,#f2c23000 70%);filter:blur(1px);animation:pulse 3.5s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(.85);opacity:.75}50%{transform:translate(-50%,-50%) scale(1.15);opacity:1}}
+.hud{display:grid;gap:14px}
+.hud div{border-inline-start:1px solid var(--line);padding:2px 0 2px 14px}
+.hud .r{text-align:end;border-inline-start:0;border-inline-end:1px solid var(--line);padding:2px 14px 2px 0}
+.hud small{display:block;color:var(--dim);font-size:13px}
+.hud b{font:500 26px/1.2 var(--sans);color:var(--gold);font-variant-numeric:tabular-nums}
+.hud b.t{font-size:18px}
+.title{position:relative;text-align:center;margin-top:clamp(10px,2vw,22px)}
+.title .sub{color:var(--dim);letter-spacing:.3em;font-size:14px}
+.title h1{margin:.15em 0 .1em;font:900 clamp(40px,6vw,64px)/1.05 var(--serif);letter-spacing:.12em;color:var(--gold);text-shadow:0 0 30px #f2c23055}
+.title p{margin:0 auto;max-width:34em;font:400 17px/1.7 var(--kai)}
+/* halls */
+.hall-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.hall-h h2{margin:0;font:900 clamp(28px,3.4vw,40px)/1.1 var(--serif);color:var(--gold);letter-spacing:.1em}
+.hall-h p{margin:0;color:var(--dim)}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.gate{position:relative;text-align:start;border:1px solid var(--line);background:var(--p1);backdrop-filter:blur(6px);border-radius:6px;padding:24px 22px 20px;min-height:200px;display:flex;flex-direction:column;gap:8px;transition:border-color .25s,transform .25s,box-shadow .25s}
+.gate::before,.gate::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--gold);pointer-events:none}
+.gate::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.gate::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.gate:hover{border-color:var(--gold2);transform:translateY(-3px);box-shadow:0 14px 40px #f2c2301c}
+.gate .name{font:900 28px/1.1 var(--serif);color:var(--gold);letter-spacing:.12em}
+.gate .desc{color:var(--ink)}
+.gate .mtr{margin-top:auto;color:var(--dim);font-size:14px}
+.gate .cnt{position:absolute;top:18px;inset-inline-end:18px;display:flex;gap:4px}
+.gate .cnt i{width:12px;height:18px;border:1px solid var(--gold);border-radius:2px;background:linear-gradient(#f2c23033,transparent)}
+.soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.soon div{border:1px dashed var(--line);border-radius:6px;padding:14px 16px;color:var(--dim)}
+.soon b{display:block;color:var(--ink);font-size:17px}
+/* views */
+.view{max-width:900px;margin:0 auto}
+.back{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;color:var(--dim)}
+.formbox{position:relative;border:1px solid var(--line);border-radius:6px;background:var(--p1);padding:clamp(18px,3vw,32px);margin-top:16px}
+.formbox h2{margin:0 0 4px;font:900 clamp(30px,4vw,44px)/1.1 var(--serif);color:var(--gold);letter-spacing:.08em}
+.mantra-pre{margin:18px 0;padding:16px 18px;border-inline-start:2px solid var(--gold);background:#0b0912;border-radius:4px}
+.mantra-pre .z{font:700 22px/1.5 var(--kai);color:var(--gold)}
+.mantra-pre .r{color:var(--dim);font-style:italic}
+label.q{display:block;font-weight:700;margin:18px 0 8px}
+textarea{width:100%;min-height:110px;font:16px/1.6 var(--kai);background:#09070e;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:12px 14px;resize:vertical}
+.hint{color:var(--dim);font-size:14px;margin:6px 0 0}
+.go{display:block;width:100%;margin-top:20px;border:0;border-radius:6px;padding:16px;min-height:56px;font:900 21px/1 var(--serif);letter-spacing:.3em;background:linear-gradient(90deg,#d9a521,#f7d45a,#d9a521);color:#1c1403;box-shadow:0 0 30px #f2c23040}
+/* ritual & pick */
+#rite{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 42%,#1c1530 0,#07060b 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 12px;text-align:center;overflow:auto}
+.stage{position:relative;width:min(80vw,46vh,440px);aspect-ratio:1/1}
+.stage .mandala{position:absolute;inset:0}
+.prog{position:absolute;inset:-5%;width:110%;height:110%;transform:rotate(-90deg)}
+.prog circle{fill:none;stroke-width:3}
+.mtx{margin-top:18px;max-width:640px}
+.mtx .mn{color:var(--dim);letter-spacing:.2em;font-size:15px}
+.mtx .mz{font:700 clamp(24px,4.6vw,38px)/1.45 var(--kai);color:var(--gold);text-shadow:0 0 18px #f2c23077}
+.mtx .mr{color:var(--dim);font-style:italic;overflow-wrap:anywhere}
+.passes{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
+.passes span{padding:5px 14px;border-radius:999px;border:1px solid var(--line);color:var(--dim);font-size:14px;transition:.3s}
+.passes span.on{border-color:var(--gold);color:#140f04;background:var(--gold)}
+.st{color:var(--dim);min-height:1.7em;margin:4px 0}
+.ctl{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:10px 20px;min-height:44px;color:var(--dim)}
+#r-pick h2{margin:0;font:900 clamp(26px,4vw,38px)/1.2 var(--serif);color:var(--gold);letter-spacing:.1em}
+.picked{display:flex;gap:clamp(10px,2vw,20px);justify-content:center;min-height:clamp(170px,30vh,270px);margin:16px 0 6px;flex-wrap:wrap}
+.fan{--w:clamp(62px,11vw,118px);--step:min(calc(var(--w)*.8),calc((88vw - var(--w))/var(--k,8)));position:relative;height:calc(var(--w)*1.5 + 50px);width:100%;margin:0 auto 6px}
+.pc{position:absolute;top:20px;left:50%;width:var(--w);aspect-ratio:2/3;margin-left:calc(var(--w)/-2);transform:translateX(calc(var(--step)*var(--i))) translateY(calc(var(--y)*1px)) rotate(calc(var(--i)*4deg));transition:transform .3s,opacity .3s;border:0;padding:0;background:none;border-radius:8px}
+.pc:hover,.pc:focus-visible{transform:translateX(calc(var(--step)*var(--i))) translateY(calc(var(--y)*1px - 18px)) rotate(calc(var(--i)*4deg))}
+.pc.gone{opacity:0;pointer-events:none}
+.back-face,.bigc .b{position:absolute;inset:0;border-radius:8px;border:1px solid var(--gold2);background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22%3E%3Cpath d=%22M300 240Q370 145.0 300 50Q230 145.0 300 240Z%22 transform=%22rotate%280.00 300 300%29%22 fill=%22rgba%28242,194,48,.08%29%22 stroke=%22%23F2C230%22 stroke-opacity=%220.8%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q370 145.0 300 50Q230 145.0 300 240Z%22 transform=%22rotate%2845.00 300 300%29%22 fill=%22rgba%28242,194,48,.08%29%22 stroke=%22%23F2C230%22 stroke-opacity=%220.8%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q370 145.0 300 50Q230 145.0 300 240Z%22 transform=%22rotate%2890.00 300 300%29%22 fill=%22rgba%28242,194,48,.08%29%22 stroke=%22%23F2C230%22 stroke-opacity=%220.8%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q370 145.0 300 50Q230 145.0 300 240Z%22 transform=%22rotate%28135.00 300 300%29%22 fill=%22rgba%28242,194,48,.08%29%22 stroke=%22%23F2C230%22 stroke-opacity=%220.8%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q370 145.0 300 50Q230 145.0 300 240Z%22 transform=%22rotate%28180.00 300 300%29%22 fill=%22rgba%28242,194,48,.08%29%22 stroke=%22%23F2C230%22 stroke-opacity=%220.8%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q370 145.0 300 50Q230 145.0 300 240Z%22 transform=%22rotate%28225.00 300 300%29%22 fill=%22rgba%28242,194,48,.08%29%22 stroke=%22%23F2C230%22 stroke-opacity=%220.8%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q370 145.0 300 50Q230 145.0 300 240Z%22 transform=%22rotate%28270.00 300 300%29%22 fill=%22rgba%28242,194,48,.08%29%22 stroke=%22%23F2C230%22 stroke-opacity=%220.8%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q370 145.0 300 50Q230 145.0 300 240Z%22 transform=%22rotate%28315.00 300 300%29%22 fill=%22rgba%28242,194,48,.08%29%22 stroke=%22%23F2C230%22 stroke-opacity=%220.8%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q346 180.0 300 120Q254 180.0 300 240Z%22 transform=%22rotate%2822.50 300 300%29%22 fill=%22none%22 stroke=%22%23F2C230%22 stroke-opacity=%220.6%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q346 180.0 300 120Q254 180.0 300 240Z%22 transform=%22rotate%2867.50 300 300%29%22 fill=%22none%22 stroke=%22%23F2C230%22 stroke-opacity=%220.6%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q346 180.0 300 120Q254 180.0 300 240Z%22 transform=%22rotate%28112.50 300 300%29%22 fill=%22none%22 stroke=%22%23F2C230%22 stroke-opacity=%220.6%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q346 180.0 300 120Q254 180.0 300 240Z%22 transform=%22rotate%28157.50 300 300%29%22 fill=%22none%22 stroke=%22%23F2C230%22 stroke-opacity=%220.6%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q346 180.0 300 120Q254 180.0 300 240Z%22 transform=%22rotate%28202.50 300 300%29%22 fill=%22none%22 stroke=%22%23F2C230%22 stroke-opacity=%220.6%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q346 180.0 300 120Q254 180.0 300 240Z%22 transform=%22rotate%28247.50 300 300%29%22 fill=%22none%22 stroke=%22%23F2C230%22 stroke-opacity=%220.6%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q346 180.0 300 120Q254 180.0 300 240Z%22 transform=%22rotate%28292.50 300 300%29%22 fill=%22none%22 stroke=%22%23F2C230%22 stroke-opacity=%220.6%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M300 240Q346 180.0 300 120Q254 180.0 300 240Z%22 transform=%22rotate%28337.50 300 300%29%22 fill=%22none%22 stroke=%22%23F2C230%22 stroke-opacity=%220.6%22 stroke-width=%221.4%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%2260%22 fill=%22none%22 stroke=%22%23F2C230%22 stroke-opacity=%22.8%22 stroke-width=%223%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%22268%22 fill=%22none%22 stroke=%22%23F2C230%22 stroke-opacity=%22.5%22 stroke-width=%222%22/%3E%3C/svg%3E") center/70% no-repeat,radial-gradient(circle at 50% 45%,#2a2040,#0b0912 75%);box-shadow:inset 0 0 0 4px #0b0912,inset 0 0 0 5px #f2c23055,0 8px 24px #0009}
+.bigc{position:relative;width:clamp(110px,22vw,176px);aspect-ratio:2/3;perspective:900px}
+.bigc .in{position:absolute;inset:0;transform-style:preserve-3d;animation:turn .9s cubic-bezier(.3,.7,.3,1) .15s both}
+.bigc .b,.bigc .f{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bigc .b{transform:rotateY(0)}
+.bigc .f{position:absolute;inset:0;transform:rotateY(180deg);border-radius:8px;border:1px solid var(--c);background:radial-gradient(circle at 80% 0,color-mix(in srgb,var(--c) 40%,transparent),transparent 60%),linear-gradient(#1b1528,#0b0912);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;box-shadow:0 0 26px color-mix(in srgb,var(--c) 45%,transparent)}
+@keyframes turn{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+.bigc .f .n{width:34px;height:34px;border-radius:50%;background:var(--c);color:#120d05;display:grid;place-items:center;font:700 15px/1 var(--sans)}
+.bigc .f .t{font:900 clamp(26px,4.6vw,38px)/1.1 var(--serif);color:var(--gold);letter-spacing:.1em}
+.bigc .f .p{font:400 clamp(12px,1.8vw,14px)/1.45 var(--kai);color:var(--ink)}
+.bigc .f .pos{font-size:12px;color:var(--dim)}
+/* result */
+.res-h h2{margin:6px 0 4px;font:900 clamp(30px,4vw,44px)/1.1 var(--serif);color:var(--gold);letter-spacing:.08em}
+.core-q{margin:14px 0 22px;padding:14px 18px;background:var(--p1);border-radius:6px;border:1px solid var(--line);font:400 18px/1.6 var(--kai)}
+.core-q small{display:block;color:var(--dim);font:14px var(--sans)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.card{--c:#F2C230;position:relative;border-radius:8px;padding:20px 20px 18px;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--c) 28%,transparent),transparent 45%),linear-gradient(#17121f,#0b0912);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 0 30px color-mix(in srgb,var(--c) 14%,transparent);display:flex;flex-direction:column;gap:6px}
+.card.focus{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 40px #f2c23033}
+.card .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card .num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 var(--sans);background:var(--c);color:#120d05}
+.card .chk{color:var(--dim);font-size:14px}
+.card .pos{margin-inline-start:auto;border:1px solid var(--line);color:var(--gold);border-radius:999px;padding:2px 10px;font-size:13px}
+.card h3{margin:6px 0 0;font:900 44px/1.05 var(--serif);color:var(--gold);letter-spacing:.12em}
+.card .ph{margin:4px 0 6px;font:700 20px/1.5 var(--kai)}
+.card .tx{margin:0;font:400 16px/1.75 var(--kai);color:#d9d0bd}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px}
+.card dt{color:var(--dim)}.card dd{margin:0}
+.card .act{margin:8px 0 0;font-size:15px}
+.card .warn{margin:6px 0 0;font-size:14px;color:#f3a796}
+.card .white{color:var(--gold);font-size:14px;margin:4px 0 0}
+.card .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sbtn{background:transparent;border:1px solid var(--gold2);color:var(--gold);border-radius:999px;padding:8px 16px;min-height:44px;font-size:15px}
+.sbtn.primary{background:var(--gold);color:#140f04;border-color:var(--gold);font-weight:700}
+.sec{margin-top:30px}
+.sec h3{font:900 24px/1.2 var(--serif);color:var(--gold);margin:0 0 10px;letter-spacing:.08em}
+.sec p,.sec li{max-width:68ch}
+.hexes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.hex{border:1px solid var(--line);border-radius:6px;padding:16px 18px;background:var(--p1);display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 16px;align-items:start}
+.hex svg{grid-row:span 4;width:96px;height:96px;filter:drop-shadow(0 0 6px #f2c23066)}
+.hex .lb{color:var(--dim);font-size:14px}
+.hex .nm{font:900 26px/1.2 var(--serif);color:var(--gold)}
+.hex .nm small{font:500 14px var(--sans);color:var(--dim);margin-inline-start:6px}
+.hex .jd{font:400 16px/1.6 var(--kai)}
+.hex .vb{font-size:15px;color:#d9d0bd}
+.hex .yao{grid-column:1/-1;margin-top:6px;padding:10px 12px;background:#0b0912;border-inline-start:2px solid var(--red);border-radius:4px;font:400 16px/1.6 var(--kai)}
+details.more{margin-top:14px}
+details.more summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center;font-weight:700}
+.export{position:relative;border:1px solid var(--line);border-radius:6px;padding:20px;background:var(--p1)}
+.export .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.book li{list-style:none;border-bottom:1px solid var(--line);padding:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.book ul{padding:0;margin:0}
+.book .when{color:var(--dim);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.book .what{flex:1 1 220px}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
+footer b{color:var(--ink);display:block;font-size:16px;margin-bottom:4px}
+footer .tel{font:700 30px/1.2 var(--sans);color:var(--gold)}
+#modal{position:fixed;inset:0;z-index:60;background:#000c;display:grid;place-items:center;padding:16px}
+#modal .box{background:var(--p2);border:1px solid var(--gold2);border-radius:8px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto}
+#modal img{width:100%;border-radius:6px;display:block}
+#modal textarea{min-height:240px;font:14px/1.5 var(--sans)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:var(--gold);color:#140f04;padding:10px 18px;border-radius:999px;font-weight:700;box-shadow:0 8px 30px #0008}
+
+.fld{margin:16px 0 0}.fld label{display:block;font-weight:700;margin:0 0 8px}.fld .req{color:var(--red);margin-inline-start:4px}
+input.tx,select.tx{width:100%;min-height:48px;font:16px/1.4 var(--sans);background:#09070e;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.fld .hint{margin-top:6px}
+.err{color:#f3a796;margin:10px 0 0}
+.breathe .mandala{transition:transform 4s ease-in-out}
+.breathe.in .mandala{transform:scale(1.12)}.breathe.out .mandala{transform:scale(.86)}
+.lh{margin:0;font:900 clamp(26px,4vw,38px)/1.2 var(--serif);color:var(--gold);letter-spacing:.1em}
+.lamp{display:block;margin:10px auto;background:radial-gradient(circle at 50% 60%,#f2c23022,transparent 60%);border:0;width:min(62vw,320px);padding:0;border-radius:50%}
+.lamp svg{width:100%;height:auto}
+.lamp .flame{opacity:0;transform-origin:100px 100px;transform:scale(.3);transition:opacity 1.2s,transform 1.2s}
+.lamp.lit .flame{opacity:1;transform:scale(1);animation:flick 2.4s ease-in-out 1.2s infinite}
+@keyframes flick{0%,100%{transform:scale(1)}50%{transform:scale(1.05,.97)}}
+.pv{margin:6px 0 0}.pv img{display:block;width:min(100%,460px);border-radius:8px;border:1px solid var(--line);box-shadow:0 20px 50px #000a}
+.pv .wait{color:var(--dim)}
+.rel{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.rel span{border:1px solid var(--gold2);color:var(--gold);border-radius:999px;padding:4px 14px}
+.rel span.none{border-color:var(--line);color:var(--ink)}
+.qs li{margin:8px 0;font:400 17px/1.7 var(--kai)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 24px}.duo .gate{height:100%}.gates.solo{grid-template-columns:minmax(0,560px)}
+.picked.many{gap:8px}.picked.many .bigc{width:clamp(60px,9vw,108px)}.picked.many .bigc .f .p{display:none}.picked.many .bigc .f .t{font-size:clamp(15px,2.6vw,26px)}.picked.many .bigc .f .n{width:24px;height:24px;font-size:12px}
+
+.mebtn{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:700;white-space:nowrap}
+.mebtn.on{background:rgba(242,194,48,.12)}
+.gate .lock{position:absolute;bottom:18px;inset-inline-end:18px;font-size:12px;color:var(--gold);border:1px solid var(--gold2);border-radius:999px;padding:2px 10px;background:#0b0912}
+.tabs{display:flex;gap:6px;margin:20px 0 4px;flex-wrap:wrap}
+.tabs button{flex:1 1 200px;border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:6px;padding:10px;min-height:44px}
+.tabs button[aria-selected=true]{border-color:var(--gold);color:var(--gold);background:rgba(242,194,48,.08);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 14px}
+.privacy{margin:20px 0 10px;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:#0b0912;font-size:14px;line-height:1.7;max-height:260px;overflow:auto}
+.privacy b{color:var(--gold)}.privacy .ver{color:var(--dim);margin-inline-start:8px;font-size:12px}.privacy ol{margin:8px 0 0;padding-inline-start:20px}.privacy li{margin:6px 0}
+.agree{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700;cursor:pointer}.agree input{width:20px;height:20px;accent-color:#F2C230}
+.demo,.note{border-inline-start:2px solid var(--gold);background:rgba(242,194,48,.06);padding:10px 14px;border-radius:4px;margin:14px 0 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:16px 0 0}.kv dt{color:var(--dim)}.kv dd{margin:0;font-weight:700}
+.meter{height:8px;border-radius:999px;background:rgba(242,194,48,.12);overflow:hidden;margin:10px 0}.meter i{display:block;height:100%;background:linear-gradient(90deg,#d9a521,#f7d45a)}
+.refs{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}.refs li{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:6px;padding:10px 14px;flex-wrap:wrap}
+.refs code{font:500 17px/1.4 var(--sans);letter-spacing:.06em;color:var(--gold)}.refs li.used{opacity:.55}.refs li span{color:var(--dim)}
+.row-in{display:flex;gap:10px;flex-wrap:wrap}.row-in input{flex:1 1 200px}
+.joined{text-align:center}.joined h2{font:900 34px/1.2 var(--serif);color:var(--gold);margin:12px 0 4px;letter-spacing:.12em}
+.linkbtn{background:none;border:0;color:var(--gold);text-decoration:underline;padding:8px 0;min-height:44px;font-size:14px}
+.sbtn[disabled]{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){.hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lens{grid-column:1/-1;grid-row:1;max-width:440px}.hud b{font-size:20px}.hud b.t{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bigc .in{transform:rotateY(180deg)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="#home"><svg viewBox="0 0 600 600" aria-hidden="true" id="brand-m"></svg>人生掃描儀</a>
+ <nav class="links" aria-label="模組"><a href="#shanmen">今日運勢</a><a href="#bugua">有問必答</a><a href="#qifu">祈福</a><a href="#fu">轉運</a><a href="#calm">靜心</a><a href="#lamp">光明燈</a><a href="#vow">還願</a><a href="#book">掃描紀錄</a></nav>
+ <button class="mebtn" id="me-btn" hidden>結緣開通</button>
+ <div class="seg" role="group" aria-label="聲音"><button data-sound="voice">院長誦念</button><button data-sound="bell">鐘聲版</button><button data-sound="silent">靜音</button></div>
+</div></header>
+
+<main id="v-home">
+ <section class="hero" aria-label="人生掃描儀">
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="hero-grid">
+   <div class="hud">
+    <div><small>量子能量牌卡</small><b>52</b></div>
+    <div><small>七脈輪</small><b>7</b></div>
+    <div><small>真言</small><b>14</b></div>
+   </div>
+   <div class="lens" aria-hidden="true"><div class="mandala"></div><div class="beam"></div><div class="core-orb"></div></div>
+   <div class="hud">
+    <div class="r"><small>今天</small><b class="t" id="h-date"></b></div>
+    <div class="r"><small>基本盤</small><b class="t" id="h-daily"></b></div>
+    <div class="r"><small>掃描紀錄</small><b class="t" id="h-book"></b></div>
+   </div>
+  </div>
+  <div class="title">
+   <div class="sub">希望學院．量子能量牌卡</div>
+   <h1>人生掃描儀</h1>
+   <p>先靜心，聽三遍真言，再親手翻開一張牌，看見此刻的自己。</p>
+  </div>
+ </section>
+
+ <div id="halls"></div>
+</main>
+
+<section id="v-form" class="band" hidden><div class="view">
+ <button class="back" data-home>← 回首頁</button>
+ <form class="formbox gate-like" id="f">
+  <div id="f-hall" style="color:var(--dim);letter-spacing:.2em"></div>
+  <h2 id="f-name"></h2>
+  <p id="f-desc" style="margin:0"></p>
+  <div class="mantra-pre"><div style="color:var(--dim);font-size:14px" id="f-mn"></div><div class="z" id="f-mz"></div><div class="r" id="f-mr"></div></div>
+  <div id="f-fields"></div>
+  <p class="hint" id="f-snd"></p>
+  <button class="go" type="submit">誠心送出</button>
+ </form>
+</div></section>
+
+<section id="v-result" class="band" hidden><div class="view" id="res"></div></section>
+
+<section id="v-join" class="band" hidden><div class="view"><button class="back" data-home>← 回首頁</button><div id="join"></div></div></section>
+<section id="v-me" class="band" hidden><div class="view"><button class="back" data-home>← 回首頁</button><div id="me"></div></div></section>
+<section id="v-book" class="band" hidden><div class="view book">
+ <button class="back" data-home>← 回首頁</button>
+ <div class="hall-h" style="margin-top:16px"><h2>掃描紀錄</h2><p>最近 50 次的抽牌，只存在這台裝置</p></div>
+ <ul id="book-list"></ul>
+ <p><button class="sbtn" id="book-clear">清空掃描紀錄</button></p>
+</div></section>
+
+<footer class="band"><div class="wrap cols">
+ <div><b>需要有人陪你聊聊</b>心裡很重的時候，請直接找人說。<div class="tel">1925</div>衛福部安心專線，24 小時免付費<br><span id="mentor">希望學院輔導長 LINE：連結建置中</span></div>
+ <div><b>關於牌卡與易經</b>牌卡與易經用於自我覺察與決策反思。涉及醫療、法律、投資等決定，請以可查證的資料與專業意見為準。<br>52 張牌的五域、練習、行動，與 64 卦白話，目前為初稿，待院長審閱。</div>
+ <div><b>出處</b>量子能量牌卡．希望學院。周易原文為公有領域；分段整理取自 Nhat Nguyet（<a href="https://nhatnguyet.org">nhatnguyet.org</a>），CC BY 4.0。<br>真言誦念：顧及然·James Ku<br><button class="linkbtn" id="privacy-btn">個人資料告知事項</button></div>
+</div></footer>
+
+<div id="rite" hidden role="dialog" aria-modal="true" aria-label="誦念與翻牌">
+ <div id="r-chant">
+  <div class="stage"><div class="mandala"></div><div class="core-orb"></div>
+   <svg class="prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" stroke="rgba(242,194,48,.15)"/><circle id="prog" cx="50" cy="50" r="48" stroke="#F2C230" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg>
+  </div>
+  <div class="mtx"><div class="mn" id="r-mn"></div><div class="mz" id="r-mz"></div><div class="mr" id="r-mr"></div></div>
+  <div class="passes" id="passes"><span>第一遍</span><span>第二遍</span><span>第三遍</span></div>
+  <div class="st" id="r-st"></div>
+  <div class="ctl"><button class="ghost" id="r-skip">跳過，直接翻牌</button></div>
+ </div>
+ <div id="r-breath" hidden>
+  <div class="stage breathe"><div class="mandala"></div><div class="core-orb"></div></div>
+  <div class="mtx"><div class="mz" id="br-t">吸氣</div><div class="st" id="br-s"></div></div>
+  <div class="ctl"><button class="ghost" id="br-skip">靜心完成，開始翻牌</button></div>
+ </div>
+ <div id="r-lamp" hidden>
+  <h2 class="lh" id="lp-h">點亮你的光明燈</h2>
+  <div class="st" id="lp-s"></div>
+  <button class="lamp" id="lamp" aria-label="點燈"><svg viewBox="0 0 200 240" aria-hidden="true"><defs><radialGradient id="fl" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff6d0"/><stop offset=".45" stop-color="#ffcc4d"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient></defs><g class="flame"><circle cx="100" cy="86" r="70" fill="#f2c230" opacity=".18"/><path d="M100 30c18 26 26 40 26 56a26 26 0 0 1-52 0c0-16 8-30 26-56z" fill="url(#fl)"/></g><path d="M40 128c10 34 40 52 60 52s50-18 60-52z" fill="#3a2a12" stroke="#F2C230" stroke-width="2"/><path d="M40 128c20-10 40-14 60-14s40 4 60 14" fill="none" stroke="#F2C230" stroke-width="2"/><path d="M60 128q40 30 80 0M52 140q48 40 96 0" fill="none" stroke="#F2C230" stroke-opacity=".5"/><path d="M80 180h40l10 40H70z" fill="#2a1f0e" stroke="#F2C230" stroke-width="2"/><rect x="96" y="96" width="8" height="22" fill="#e9dcc0"/></svg></button>
+  <div class="ctl"><button class="sbtn primary" id="lp-go">點燈</button></div>
+ </div>
+ <div id="r-pick" hidden>
+  <h2 id="pk-h"></h2>
+  <div class="st" id="pk-st"></div>
+  <div class="picked" id="picked"></div>
+  <div class="fan" id="fan"></div>
+  <div class="ctl"><button class="ghost" id="pk-auto">請系統代我翻</button><button class="sbtn primary" id="pk-go" hidden>查看完整解讀</button></div>
+ </div>
+</div>
+<div id="modal" hidden><div class="box" id="modal-box"></div></div>
+<div id="toast" hidden></div>
+<audio id="au" preload="none"></audio>
+<script>
+/* ===== 人生掃描儀．結緣碼核心邏輯（網頁示範模式與 Google Apps Script 後台共用） ===== */
+var HopeCore = (function () {
+  var ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // 去掉 0 O 1 I L
+  var DAY = 86400000;
+  var SCHEMA = {
+    codes: { sheet: '結緣碼', cols: [
+      ['code', '結緣碼'], ['kind', '類型'], ['cap', '可註冊人數'], ['used', '已註冊人數'], ['tier', '開通層級'],
+      ['days', '有效天數'], ['until', '到期日'], ['devices', '每人裝置上限'], ['source', '來源標籤'], ['status', '狀態'],
+      ['owner', '推薦人編號'], ['created', '建立時間'], ['note', '備註']] },
+    users: { sheet: '使用者', cols: [
+      ['uid', '使用者編號'], ['name', '姓名'], ['phone', '手機'], ['line', 'LINE ID'], ['email', 'Email'], ['birth', '出生年'],
+      ['heard', '得知管道'], ['code', '結緣碼'], ['source', '來源標籤'], ['tier', '層級'], ['exp', '到期日'], ['plusExp', '進階到期日'], ['devices', '裝置上限'],
+      ['referrer', '推薦人編號'], ['refCount', '推薦人數'], ['status', '狀態'], ['consent', '同意版本'], ['created', '結緣時間'], ['lastSeen', '最後使用']] },
+    devices: { sheet: '裝置', cols: [['token', '裝置憑證'], ['uid', '使用者編號'], ['ua', '裝置資訊'], ['created', '建立時間'], ['lastSeen', '最後使用']] },
+    logs: { sheet: '使用紀錄', cols: [['time', '時間'], ['uid', '使用者編號'], ['module', '模組'], ['ev', '事件']] }
+  };
+  var DATE_KEYS = { until: 1, created: 1, exp: 1, plusExp: 1, lastSeen: 1, time: 1 };
+  var DEFAULTS = { refCount: 3, refNeed: 3, refDays: 365, refTier: '註冊', rewardTier: '進階', rewardDays: 365, consentVersion: '2026-11-v1' };
+  var RANK = { '註冊': 1, '進階': 2 };
+
+  function err(code, msg) { var e = new Error(msg); e.code = code; return e; }
+  function rnd(n, rand) { var s = ''; for (var i = 0; i < n; i++) s += ALPHA[Math.floor(rand() * ALPHA.length)]; return s; }
+  function checkChar(body) { var t = 0; for (var i = 0; i < body.length; i++) t += (ALPHA.indexOf(body[i]) + 1) * (i + 3); return ALPHA[t % ALPHA.length]; }
+  function genCode(rand) { var b = rnd(7, rand); return 'HOPE-' + b.slice(0, 4) + '-' + b.slice(4) + checkChar(b); }
+  function looksRandom(c) { return /^HOPE-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(c); }
+  function checksumOk(c) { var b = c.slice(5, 9) + c.slice(10, 13); return checkChar(b) === c[13]; }
+  function normCode(s) {
+    s = String(s || '').replace(/[！-～]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/[\s　]+/g, '').replace(/[－—–_]/g, '-').toUpperCase();
+    if (/^HOPE[2-9A-HJKMNP-Z]{8}$/.test(s)) s = 'HOPE-' + s.slice(4, 8) + '-' + s.slice(8);
+    return s;
+  }
+  function normPhone(s) {
+    s = String(s || '').replace(/[\s\-()]/g, '');
+    s = s.replace(/[０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); });
+    if (/^\+?886/.test(s)) s = '0' + s.replace(/^\+?886/, '');
+    return s;
+  }
+  function sameCode(a, b) { return String(a).replace(/-/g, '') === String(b).replace(/-/g, ''); }
+  function num(v, d) { var n = Number(v); return isFinite(n) && String(v) !== '' ? n : d; }
+  function cfg(store) { var s = (store.settings && store.settings()) || {}; var o = {}; for (var k in DEFAULTS) o[k] = s[k] != null && s[k] !== '' ? (typeof DEFAULTS[k] === 'number' ? num(s[k], DEFAULTS[k]) : String(s[k])) : DEFAULTS[k]; return o; }
+
+  function codeState(row, now) {
+    if (!row) return 'NOT_FOUND';
+    if (String(row.status || '啟用') !== '啟用') return 'DISABLED';
+    if (row.until && num(row.until, 0) && num(row.until, 0) < now) return 'EXPIRED';
+    if (num(row.used, 0) >= num(row.cap, 1)) return 'FULL';
+    return 'OK';
+  }
+  var CODE_MSG = { NOT_FOUND: '查無此結緣碼，請檢查是否打錯。', DISABLED: '這組結緣碼已停用。', EXPIRED: '這組結緣碼已過期。', FULL: '這組結緣碼的名額已用完。' };
+  function expFrom(row, now, base) {
+    var days = num(row.days, 0), until = num(row.until, 0);
+    if (days > 0) return Math.max(base || 0, now) + days * DAY;
+    if (until) return until;
+    return 0; // 0 = 永久
+  }
+  function effTier(u, now) { var e = num(u.exp, 0); if (e && e < now) return '已到期'; var p = num(u.plusExp, 0); if (u.tier === '進階' && (!p || p >= now)) return '進階'; return '註冊'; }
+  function out(store, u, now) {
+    var c = cfg(store);
+    var refs = store.all('codes').filter(function (r) { return r.owner === u.uid && r.kind === '推薦'; })
+      .map(function (r) { return { code: r.code, used: num(r.used, 0) >= num(r.cap, 1) }; });
+    return { uid: u.uid, name: u.name, tier: effTier(u, now), exp: num(u.exp, 0), plusExp: u.tier === '進階' ? num(u.plusExp, 0) : -1, refs: refs, refCount: num(u.refCount, 0), refNeed: c.refNeed, rewardTier: c.rewardTier, rewardDays: c.rewardDays };
+  }
+  function makeRefs(store, u, now, rand) {
+    var c = cfg(store);
+    for (var i = 0; i < c.refCount; i++) {
+      var code; do { code = genCode(rand); } while (store.find('codes', function (r) { return r.code === code; }));
+      store.insert('codes', { code: code, kind: '推薦', cap: 1, used: 0, tier: c.refTier, days: c.refDays, until: '', devices: 2, source: '推薦', status: '啟用', owner: u.uid, created: now, note: u.name + ' 的推薦碼' });
+    }
+  }
+  function newToken(rand) { return rnd(24, rand); }
+  function addDevice(store, u, ua, now, rand) { var t = newToken(rand); store.insert('devices', { token: t, uid: u.uid, ua: String(ua || '').slice(0, 120), created: now, lastSeen: now }); return t; }
+  function byToken(store, token) {
+    if (!token) throw err('NO_TOKEN', '請先結緣開通。');
+    var d = store.find('devices', function (r) { return r.token === token; });
+    if (!d) throw err('BAD_TOKEN', '這台裝置的結緣已失效，請重新登入。');
+    var u = store.find('users', function (r) { return r.uid === d.obj.uid; });
+    if (!u) throw err('BAD_TOKEN', '找不到結緣資料，請重新登入。');
+    if (String(u.obj.status || '啟用') !== '啟用') throw err('USER_DISABLED', '這個帳號已停用，請聯絡學院。');
+    return { d: d, u: u };
+  }
+
+  function register(store, p, now, rand) {
+    var c = cfg(store), pr = p.profile || {};
+    if (!p.consent || p.consent !== c.consentVersion) throw err('CONSENT', '請先閱讀並同意個人資料告知事項。');
+    var name = String(pr.name || '').trim(); if (!name || name.length > 30) throw err('NAME', '請填寫姓名或暱稱（30 字以內）。');
+    var phone = normPhone(pr.phone); if (!/^09\d{8}$/.test(phone)) throw err('PHONE', '手機號碼格式不正確，例如 0912345678。');
+    var email = String(pr.email || '').trim(); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw err('EMAIL', 'Email 格式不正確。');
+    var birth = String(pr.birth || '').trim(); if (birth && !(/^\d{4}$/.test(birth) && +birth > 1900 && +birth <= new Date(now).getFullYear())) throw err('BIRTH', '出生年請填四位數字，例如 1985。');
+    var code = normCode(p.code);
+    var cr = store.find('codes', function (r) { return sameCode(r.code, code); });
+    var st = codeState(cr && cr.obj, now); if (st !== 'OK') throw err(st, CODE_MSG[st]);
+    if (store.find('users', function (r) { return normPhone(r.phone) === phone; })) throw err('DUP', '這支手機已經結緣過了，請改用「在這台裝置登入」。');
+    var row = cr.obj, uid;
+    do { uid = 'U' + rnd(7, rand); } while (store.find('users', function (r) { return r.uid === uid; }));
+    var u = { uid: uid, name: name, phone: phone, line: String(pr.line || '').trim().slice(0, 40), email: email, birth: birth, heard: String(pr.heard || '').slice(0, 30),
+      code: code, source: row.source || '', tier: row.tier || '註冊', exp: expFrom(row, now), plusExp: '', devices: num(row.devices, 2) || 2,
+      referrer: row.kind === '推薦' ? row.owner : '', refCount: 0, status: '啟用', consent: c.consentVersion, created: now, lastSeen: now };
+    if (u.tier === '進階') { var pe = expFrom(row, now); u.plusExp = pe || ''; u.exp = pe ? Math.max(pe, now + c.refDays * DAY) : 0; }
+    store.insert('users', u);
+    store.update('codes', cr.row, { used: num(row.used, 0) + 1 });
+    if (row.kind === '推薦' && row.owner) {
+      var o = store.find('users', function (r) { return r.uid === row.owner; });
+      if (o) { var n = num(o.obj.refCount, 0) + 1, patch = { refCount: n };
+        if (n === c.refNeed && effTier(o.obj, now) !== c.rewardTier) { patch.tier = c.rewardTier; patch.plusExp = c.rewardDays > 0 ? now + c.rewardDays * DAY : ''; var oe = num(o.obj.exp, 0); if (oe && patch.plusExp && oe < patch.plusExp) patch.exp = patch.plusExp; }
+        store.update('users', o.row, patch); }
+    }
+    makeRefs(store, u, now, rand);
+    var token = addDevice(store, u, p.ua, now, rand);
+    return { token: token, me: out(store, u, now) };
+  }
+  function login(store, p, now, rand) {
+    var code = normCode(p.code), phone = normPhone(p.phone);
+    var u = store.find('users', function (r) { return normPhone(r.phone) === phone && sameCode(r.code, code); });
+    if (!u) throw err('LOGIN', '找不到這組手機與結緣碼，請確認是當初結緣時使用的結緣碼。');
+    if (String(u.obj.status || '啟用') !== '啟用') throw err('USER_DISABLED', '這個帳號已停用，請聯絡學院。');
+    var n = store.all('devices').filter(function (d) { return d.uid === u.obj.uid; }).length;
+    if (n >= num(u.obj.devices, 2)) throw err('DEVICES', '已達裝置上限，請聯絡學院協助。');
+    var token = addDevice(store, u.obj, p.ua, now, rand);
+    store.update('users', u.row, { lastSeen: now });
+    return { token: token, me: out(store, u.obj, now) };
+  }
+  function verify(store, p, now) {
+    var x = byToken(store, p.token);
+    store.update('devices', x.d.row, { lastSeen: now });
+    return { me: out(store, x.u.obj, now) };
+  }
+  function redeem(store, p, now) {
+    var x = byToken(store, p.token), code = normCode(p.code);
+    var cr = store.find('codes', function (r) { return sameCode(r.code, code); });
+    var st = codeState(cr && cr.obj, now); if (st !== 'OK') throw err(st, CODE_MSG[st]);
+    if (cr.obj.kind === '推薦') throw err('REF_ONLY', '推薦碼是給新朋友結緣用的，請把它分享出去。');
+    if (sameCode(x.u.obj.code, code)) throw err('SAME', '這是你結緣時用過的碼。');
+    var u = x.u.obj, patch = {}, curExp = num(u.exp, 0), ne = expFrom(cr.obj, now, curExp);
+    if (cr.obj.tier === '進階') {
+      var curPlus = effTier(u, now) === '進階' ? num(u.plusExp, 0) : now;
+      if (effTier(u, now) === '進階' && !num(u.plusExp, 0)) throw err('ALREADY', '你已經是永久進階，不需要再兌換。');
+      var np = expFrom(cr.obj, now, curPlus);
+      patch.tier = '進階'; patch.plusExp = np || '';
+      if (!np) patch.exp = 0; else if (curExp && curExp < np) patch.exp = np;
+      if (curExp && curExp < now) patch.exp = np || 0;
+    } else {
+      if (!curExp) throw err('ALREADY', '你的結緣是永久有效，不需要再兌換。');
+      patch.exp = ne;
+    }
+    store.update('users', x.u.row, patch);
+    store.update('codes', cr.row, { used: num(cr.obj.used, 0) + 1 });
+    for (var k in patch) u[k] = patch[k];
+    return { me: out(store, u, now) };
+  }
+  function log(store, p, now) {
+    var x = byToken(store, p.token);
+    store.insert('logs', { time: now, uid: x.u.obj.uid, module: String(p.module || '').slice(0, 30), ev: String(p.ev || '').slice(0, 20) });
+    store.update('users', x.u.row, { lastSeen: now });
+    return { ok: true };
+  }
+  function logout(store, p) {
+    var d = store.find('devices', function (r) { return r.token === p.token; });
+    if (d && store.remove) store.remove('devices', d.row);
+    return { ok: true };
+  }
+  /* 後台產碼 */
+  function createCodes(store, f, now, rand) {
+    var list = [], custom = String(f.custom || '').split(/[\n,，]+/).map(normCode).filter(Boolean);
+    var kind = f.kind === '團體' ? '團體' : '個人', cap = kind === '團體' ? Math.max(1, num(f.cap, 30)) : 1;
+    var base = { kind: kind, cap: cap, used: 0, tier: f.tier === '進階' ? '進階' : '註冊', days: num(f.days, 0) || '', until: f.until ? num(f.until, 0) : '', devices: Math.max(1, num(f.devices, 2)),
+      source: String(f.source || '').slice(0, 40), status: '啟用', owner: '', created: now, note: String(f.note || '').slice(0, 80) };
+    if (custom.length) {
+      custom.forEach(function (c) {
+        if (!/^[A-Z0-9-]{4,24}$/.test(c)) throw err('FORMAT', '自訂碼「' + c + '」只能用英文、數字和減號，4 到 24 字。');
+        if (looksRandom(c) && !checksumOk(c)) throw err('FORMAT', '自訂碼「' + c + '」和系統隨機碼的格式相同，請換一個寫法。');
+        if (store.find('codes', function (r) { return sameCode(r.code, c); })) throw err('EXISTS', '結緣碼「' + c + '」已經存在。');
+      });
+      custom.forEach(function (c) { var o = Object.assign({}, base, { code: c }); store.insert('codes', o); list.push(c); });
+    } else {
+      var n = Math.min(500, Math.max(1, num(f.count, 1)));
+      for (var i = 0; i < n; i++) { var c; do { c = genCode(rand); } while (store.find('codes', function (r) { return r.code === c; })); store.insert('codes', Object.assign({}, base, { code: c })); list.push(c); }
+    }
+    return list;
+  }
+  function handle(store, req, now, rand) {
+    var a = req && req.action;
+    try {
+      var r = a === 'register' ? register(store, req, now, rand) : a === 'login' ? login(store, req, now, rand) : a === 'verify' ? verify(store, req, now)
+        : a === 'redeem' ? redeem(store, req, now) : a === 'log' ? log(store, req, now) : a === 'logout' ? logout(store, req) : null;
+      if (!r) throw err('ACTION', '未知的操作。');
+      r.ok = true; return r;
+    } catch (e) { return { ok: false, code: e.code || 'ERROR', message: e.code ? e.message : '系統忙碌，請稍後再試。' }; }
+  }
+  return { SCHEMA: SCHEMA, DATE_KEYS: DATE_KEYS, DEFAULTS: DEFAULTS, genCode: genCode, normCode: normCode, normPhone: normPhone, looksRandom: looksRandom, checksumOk: checksumOk, handle: handle, createCodes: createCodes };
+})();
+/* 記憶體資料表：網頁示範模式與測試用 */
+function HopeMemStore(data, onChange) {
+  data = data || { codes: [], users: [], devices: [], logs: [], settings: {} };
+  ['codes', 'users', 'devices', 'logs'].forEach(function (t) { data[t] = data[t] || []; });
+  var save = function () { if (onChange) onChange(data); };
+  return {
+    data: data,
+    settings: function () { return data.settings || {}; },
+    all: function (t) { return data[t].slice(); },
+    find: function (t, f) { for (var i = 0; i < data[t].length; i++) if (f(data[t][i])) return { row: i, obj: data[t][i] }; return null; },
+    insert: function (t, o) { data[t].push(o); save(); },
+    update: function (t, i, p) { for (var k in p) data[t][i][k] = p[k]; save(); },
+    remove: function (t, i) { data[t].splice(i, 1); save(); }
+  };
+}
+if (typeof module !== 'undefined') module.exports = { HopeCore: HopeCore, HopeMemStore: HopeMemStore };
+
+</script>
+<script>
+{
+const CARDS=[{"id":1,"chakra_color":"海底輪．紅色","title":"圓滿","phrase":"身體、心智、靈魂\n圓滿人生的三要素","text":"健康的身體承載靈魂，覺醒的靈魂滋養心智，清明的心智照顧身體，這是生命之圓的循環，忽略身體就無法覺醒，忽視靈魂就無法清明，混沌心智不會帶來健康，三者同修才能活出圓滿的人生境界。","domain":"健康","practice":"M","action":"今天替身體、心智、靈魂各做一件小事：走十分鐘路、讀一頁書、安靜三分鐘。"},{"id":2,"chakra_color":"臍輪．橘色","title":"喜樂","phrase":"真正的喜樂是看見\n所愛之人因你而幸福","text":"愛是生命的意義，喜樂是愛的果實，當你用心付出，幸福會以最溫暖的方式回報你，你會發現內心的滿足與喜樂遠超乎想像。","domain":"家庭","practice":"S","action":"今天為一位所愛的人做一件讓他開心的小事，不必說明原因。"},{"id":3,"chakra_color":"太陽神經叢輪．黃色","title":"困境","phrase":"困境是暫時的狀態\n感恩是改變的起點","text":"許多人幾乎做對了所有的事卻依然深陷困境，那是因為缺乏感恩的心態，困境會帶來黑暗，感恩會照亮前路。","domain":"事業","practice":"H","action":"寫下眼前困境裡，三件仍然值得感謝的事。"},{"id":4,"chakra_color":"心輪．綠色","title":"宿命","phrase":"沒有爛命\n更無需認命","text":"打破宿命就是讓思想成為頑強的抗體，連基因都為你改寫病歷，命運門鎖也都會自動為你打開，所有的財富與好運想擋都擋不住。","domain":"健康","practice":"U","action":"把一句「我就是這種命」改寫成「我正在改寫」，念給自己聽三次。"},{"id":5,"chakra_color":"喉輪．天藍色","title":"感謝","phrase":"感謝生命中的每一個挑戰\n因為它們讓你更強大","text":"感謝跌倒、批評、傷害、流淚、壓力、失敗、孤獨，更要感謝支持、陪伴、包容、傾聽、相信、分享，因為這些都是成就人生、突破自我、點燃希望、美麗人生的養分。","domain":"定位層","practice":"H","action":"想一件曾讓你跌倒的事，寫下它教會你的一件事。"},{"id":6,"chakra_color":"眉輪．靛藍色","title":"連結","phrase":"每一次的連結\n都是生命給予的禮物","text":"人與人的連結，是改變世界的起點，每一次互動都會帶來機會與成長，當我們彼此連結的時候，就是在創造一個更美好的未來。","domain":"定位層","practice":"S","action":"今天主動聯絡一位許久沒聯絡的人，一句問候就好。"},{"id":7,"chakra_color":"頂輪．紫色","title":"超值","phrase":"價格是數字的遊戲\n價值是對生命的承諾","text":"你多給的那份用心，會以意想不到的方式回流，當你專注於提升別人的生活時，財富自然會升級你的帳戶，要永遠做「價值滿溢」的人。","domain":"事業","practice":"G","action":"在今天的工作裡，多給一份對方沒要求的用心。"},{"id":8,"chakra_color":"海底輪．紅色","title":"供給","phrase":"神的智慧是無盡的\n你的創造是無限的","text":"你的每一次創造都是與神共舞，音樂早已響起，就等你走進舞池，來體驗豐盛顯化的音符和喜悅。","domain":"財富","practice":"K","action":"盤點一項你已經擁有、卻還沒用上的資源。"},{"id":9,"chakra_color":"臍輪．橘色","title":"傷痕","phrase":"傷痕是生命的導師\n不是生命的殺手","text":"要學會擁抱自己的不完美，才能成為照亮別人的光，時間一定會幫我們縫補這一路上的磕磕碰碰，並將所有傷痕編織成堅韌的網，所以不要再為眼前的傷痛哭泣。","domain":"健康","practice":"H","action":"對自己說一次：「那段經歷不是我的全部。」"},{"id":10,"chakra_color":"太陽神經叢輪．黃色","title":"創富","phrase":"思考是財富的種子\n行動是豐收的鐮刀","text":"窮人與富人的差距，不在錢包的厚度，而在思考的維度；當你改變思考的算法，世界會重新計算給你的回報；當你內心堅信「可能」，終會成為口袋裡的「必然」。","domain":"財富","practice":"K","action":"寫下一個賺錢的想法，並排定第一個小行動的時間。"},{"id":11,"chakra_color":"心輪．綠色","title":"盛開","phrase":"貧脊的心長不出豐收\n勤快的手必結滿碩果","text":"金錢如種子，必須在肥沃的意念中生長，你的渴望是陽光，行動是雨露，耐心是讓財富扎根的季節，你的財富會在累積足夠能量後自然豐收。","domain":"財富","practice":"K","action":"今天替財富種一顆種子：存下一筆、讀一頁、請教一個人，三選一。"},{"id":12,"chakra_color":"喉輪．天藍色","title":"天賦","phrase":"點燃你的天賦\n就能照亮你的人生","text":"不要浪費你的天賦，用行動讓它綻放光彩，你的天賦會為這個世界帶來啟發與改變，要相信自己的天賦，並用它創造出獨一無二的成就。","domain":"事業","practice":"S","action":"寫下別人最常請你幫忙的一件事，那裡藏著你的天賦。"},{"id":13,"chakra_color":"眉輪．靛藍色","title":"爭搶","phrase":"爭搶是分食既有的餅\n創造是種出新的麥田","text":"競爭思維讓你盯著別人的盤子，創造思維讓你看見餐桌上的食物，只有動刀、動叉才能品嚐滿桌的豐盛；你能夠創造出來的價值，才是永遠無法被奪走的財富。","domain":"事業","practice":"G","action":"把「我要搶到什麼」改問「我能多創造什麼」，寫下答案。"},{"id":14,"chakra_color":"頂輪．紫色","title":"操控","phrase":"操控是弱者的武器\n共贏是強者的智慧","text":"競爭思維讓你關注對手，成長思維讓你專注自己，試圖控制別人會先失去自己，放手才能擁抱更多。","domain":"家庭","practice":"H","action":"選一件你一直想控制的事，今天試著放手一次。"},{"id":15,"chakra_color":"海底輪．紅色","title":"過去","phrase":"不要讓過去的陰影\n擋住了今天的陽光","text":"過去已經寫完了，未來才是你手中的空白頁；過去是用來學習的，不是用來居住的；更不要讓過去的失敗和傷痛，去定義你的未來。","domain":"健康","practice":"U","action":"寫下一件過去的事，在後面加上「已經結束」四個字。"},{"id":16,"chakra_color":"臍輪．橘色","title":"知行","phrase":"想像力決定有什麼\n行動力決定得什麼","text":"不下單的渴望只是幻想，不簽收的配送必將退貨，快遞員只負責送貨到門口，開不開門是你的決定。","domain":"事業","practice":"C","action":"挑一個想了很久的念頭，今天做出最小的第一步。"},{"id":17,"chakra_color":"太陽神經叢輪．黃色","title":"信心","phrase":"信心不是不害怕\n而是敢於行動","text":"行動了就會有信心，即使失敗也會堅定地站起來，因為信心就是對自己的承諾，承諾「你值得擁有最好的」。","domain":"事業","practice":"C","action":"做一件讓你有點害怕、但對你有益的小事。"},{"id":18,"chakra_color":"心輪．綠色","title":"思想","phrase":"思想是內在的畫筆\n實相就是外在的畫布","text":"思想創造實相就如同種子與果實的關係，陽光、空氣、水就是你的行動，思想創造頻率，實相回應共鳴，想要創造奇蹟，就要先有想法。","domain":"定位層","practice":"U","action":"早晚各一次，用一句話描述你想創造的畫面。"},{"id":19,"chakra_color":"喉輪．天藍色","title":"渴望","phrase":"敢想、敢要、敢得到\n縮減願望不會讓神變輕鬆","text":"宇宙夠大，足夠容納你的渴望，要像孩子討糖般的理直氣壯，神的倉庫裡從不缺貨，當你的渴望越具體清晰，宇宙就會快遞你想要的包裹。","domain":"財富","practice":"C","action":"把願望寫具體：要什麼、什麼時候、多少。"},{"id":20,"chakra_color":"眉輪．靛藍色","title":"支持","phrase":"神已準備好所有資源\n只等待你好好去使用","text":"你是神的管道，豐盛是流經你的恩典，請敞開自己去與神同工，宇宙會供給所需的一切材料，其實你所想要的，就是神想給這個世界的禮物。","domain":"定位層","practice":"K","action":"列出三位可以支持你的人，今天向其中一位開口。"},{"id":21,"chakra_color":"頂輪．紫色","title":"意志","phrase":"想要成功\n請先發瘋","text":"意志力是內在的印鈔機，當你專注在自己的天賦與潛能上，就會開啟這部神奇的印鈔機，源源不絕的印出超乎你想像的財富。","domain":"事業","practice":"G","action":"選一件你願意全心投入的事，給它今天最專注的一小時。","warn":"溫和提醒：「發瘋」指的是全心投入的熱情，不是不顧身體與家人。"},{"id":22,"chakra_color":"海底輪．紅色","title":"貧窮","phrase":"貧窮不是因為缺錢\n而是缺乏看懂世界的能力","text":"口袋的貧窮是暫時的，思維的貧窮才是致命的，翻身不是靠運氣，而是靠計算過的勇氣，所以換個想法，就能換個活法。","domain":"財富","practice":"K","action":"這週讀一篇幫你看懂世界的文章，寫下一個新觀點。","warn":"溫和提醒：這張牌談的是思維，不是評斷任何人的處境。"},{"id":23,"chakra_color":"臍輪．橘色","title":"決心","phrase":"當你下定決心\n世界都會為你讓路","text":"沒有決心，夢想也只是空想，天賦或許可以帶你走一段路，但決心才能陪你走完全程，當你相信自己的時候，奇蹟就會發生。","domain":"事業","practice":"C","action":"寫下一個決定，加上開始日期，並告訴一個人。"},{"id":24,"chakra_color":"太陽神經叢輪．黃色","title":"校準","phrase":"別讓雜念氾濫\n要用渴望校準","text":"渴望是思想的磁北極，混亂的念頭終將自動歸隊，強烈的渴望會燒盡懷疑、蒸發恐懼，所以，別試圖控制思想，要不斷升級渴望來校準思想。","domain":"健康","practice":"U","action":"雜念多的時候，停下來問自己：「我真正想要的是什麼？」"},{"id":25,"chakra_color":"心輪．綠色","title":"成長","phrase":"成長是生命的本質\n停滯是生命的流逝","text":"每一天都是進步的機會，別讓自己停留在舒適區，今天的努力，會讓明天的你感謝現在的自己。","domain":"事業","practice":"M","action":"今天學一件新東西，哪怕只有十分鐘。"},{"id":26,"chakra_color":"喉輪．天藍色","title":"羅盤","phrase":"羅盤指引方向\n夢想指引人生","text":"確立你的目標，就像羅盤指向北方，即使世事多變、環境詭譎，有方向就能找到出路。羅盤的穩定來自地球的磁場，人心的穩定來自內心的堅定。","domain":"定位層","practice":"G","action":"用一句話寫下今年的方向，貼在每天看得到的地方。"},{"id":27,"chakra_color":"眉輪．靛藍色","title":"感恩","phrase":"感恩是吸引好事的磁石\n越感恩，越豐盛","text":"每一次感恩都是對神的回應，也是對未來的邀請，感恩是打開豐盛之門的鑰匙，所以好事發生時，別忘了對神表達感謝，感謝神履行我們的約定。","domain":"家庭","practice":"H","action":"睡前寫下今天三件值得感謝的事。"},{"id":28,"chakra_color":"頂輪．紫色","title":"效率","phrase":"效率不是做得更多\n而是做得更好","text":"時間是最稀缺的資源，效率是對時間最好的尊重，但效率的關鍵不在於速度，而在於方向，專注於真正重要的事，才能創造更大的價值，而不是讓自己異常忙碌。","domain":"事業","practice":"G","action":"列出今天最重要的一件事，先把它做完。"},{"id":29,"chakra_color":"海底輪．紅色","title":"創造","phrase":"創造力是心靈的自由\n是對生命的熱愛","text":"創造的過程就像種子發芽，需要時間與耐心，更需要信念，因為創造是平凡走向非凡的力量，是每個人天生的潛能，也是對未來的無限想像。","domain":"事業","practice":"S","action":"給自己三十分鐘，做一件從無到有的小創作。"},{"id":30,"chakra_color":"臍輪．橘色","title":"豐盛","phrase":"豐盛是神的母語\n你只要開口說","text":"當你專注、相信、渴望的時候，宇宙會以各種方式幫助你，並以充滿恩典的方式顯現出來。","domain":"財富","practice":"C","action":"對自己說「我配得豐盛」，再寫下你想要的豐盛是什麼模樣。"},{"id":31,"chakra_color":"太陽神經叢輪．黃色","title":"許願","phrase":"宇宙不回應「差不多」\n只兌現「精確」","text":"模糊的願望就像飄散的煙霧，說「我想要一棟面海的白色小屋」，遠比「我想要一棟大房子」更有力量，與神的約定要用GPS。","domain":"財富","practice":"C","action":"把一個模糊的願望，改寫成具體的數字與日期。"},{"id":32,"chakra_color":"心輪．綠色","title":"願景","phrase":"願景是你心中的火焰\n燃燒出無限的可能","text":"當你相信並且採取行動，未來就會如你所願，你要做的就是每天往前一點點，讓夢想驅動你，讓熱情引領你，即使遭遇困頓，都能實現夢想。","domain":"定位層","practice":"C","action":"寫下三年後的某一天，從早上寫到晚上。"},{"id":33,"chakra_color":"喉輪．天藍色","title":"心築","phrase":"想像力是神的畫筆\n信心是永不褪色的顏料","text":"願景要像心跳般真實，決心要像呼吸般自然，當渴望成為生理反應，奇蹟就會成為日常，千萬別用現實校準夢想，要用夢想重繪現實。","domain":"定位層","practice":"U","action":"閉眼一分鐘，想像願望實現的那一刻，記住那份感覺。"},{"id":34,"chakra_color":"眉輪．靛藍色","title":"極致","phrase":"你對事情的態度\n決定了你人生的高度","text":"你願意扛多少麻煩，就能收穫多少掌聲，頂尖高手和普通人的差別在於，前者把「會做的事」做到極致，後者永遠在學新把戲。","domain":"事業","practice":"G","action":"把一件你已經會做的事，今天做得比昨天更好一點。"},{"id":35,"chakra_color":"頂輪．紫色","title":"配備","phrase":"神不給多餘的黃金\n只給剛好的助力","text":"不必憂慮資源，專注打磨你的天賦，財富會循著使命的軌跡找到你，當你全心發展與生俱來的天賦時，宇宙會供應所需的一切配備。","domain":"事業","practice":"S","action":"寫下你與生俱來的三項配備，選一項今天用上。"},{"id":36,"chakra_color":"海底輪．紅色","title":"工具","phrase":"最好的工具不是最貴的\n而是最適合你的","text":"工具是思想的延伸，善用它，你將無所不能，但真正的力量來自你的決心與行動，才能夠讓工具成為創造力的翅膀，讓你的想像力飛翔。","domain":"事業","practice":"K","action":"盤點手邊的一項工具，今天把它用熟一點。"},{"id":37,"chakra_color":"臍輪．橘色","title":"理想","phrase":"社會的期待是雜音\n內心的歡喜才是主旋律","text":"當你選擇與天賦共鳴的時候，每一天都是在累積喜悅的複利；敢於對不合適的工作說「不」，就是對天賦的基本尊重；你的熱情就是指南針，財富只是附帶的獎勵。","domain":"事業","practice":"S","action":"寫下一件讓你忘記時間的事，想想它和工作的關聯。"},{"id":38,"chakra_color":"太陽神經叢輪．黃色","title":"相信","phrase":"無論何時何地\n都要堅信自己","text":"你就是你的答案，願景就是你想要成為的那個你，每個微小的動作都是獨一無二的祝福，也是你與神的約定。","domain":"健康","practice":"U","action":"對著鏡子說三次：「我就是我的答案。」"},{"id":39,"chakra_color":"心輪．綠色","title":"懷疑","phrase":"信心是宇宙的磁場\n決心是磁場的強度","text":"每一個「我相信」都是發往宇宙的訂單，而「再堅持一下」就是確保送達的「加急郵戳」，當你堅定不移的時候，全宇宙都會調整秩序來配合。","domain":"定位層","practice":"H","action":"寫下一個懷疑，再寫一個反證，看哪一個更真實。"},{"id":40,"chakra_color":"喉輪．天藍色","title":"失敗","phrase":"失敗從來不是終點\n而是成功的必經之路","text":"每一次的跌倒，都是為了學會更好的走路方式，失敗並不可怕，可怕的是失去再次嘗試的勇氣，只要不放棄，總會有翻盤的機會。","domain":"事業","practice":"H","action":"寫下一次失敗，以及它留給你的一個收穫。"},{"id":41,"chakra_color":"眉輪．靛藍色","title":"潛能","phrase":"每一個衝動\n都是天賦的胎動","text":"神不會給你無法跨越的渴望，會讓你心跳加速的衝動，正是你潛能爆發的多巴胺，請放心大膽地做吧！","domain":"事業","practice":"S","action":"記下最近讓你心跳加速的一個念頭，查一個實現它的方法。"},{"id":42,"chakra_color":"頂輪．紫色","title":"升級","phrase":"在正確的頻率上振動\n整個宇宙都會為你共振","text":"宇宙法則偏愛持續進化的人，當你每天比昨天進步1%，看不見的手會為你推開機遇之門；你要像日月星辰那樣的晝夜運行，不斷提升版本去承接宇宙給予的豐盛。","domain":"健康","practice":"M","action":"選一個習慣，今天只進步 1%。"},{"id":43,"chakra_color":"海底輪．紅色","title":"時局","phrase":"時局會有好壞\n機會始終不斷","text":"越是前景不明，越不能心慌意亂，更不能灰心喪志，市場下行正是洗牌的機會，景氣低谷往往是翻轉人生、攀登高峰的最佳時機。","domain":"財富","practice":"K","action":"在看不清的時局裡，盤點你的現金、技能與人脈各有多少。","warn":"涉及投資決定時，請以可查證的資料為準。"},{"id":44,"chakra_color":"臍輪．橘色","title":"挑戰","phrase":"沒有不景氣\n只有不爭氣","text":"挑戰是人生的試煉，不景氣是創新的契機，在逆境中尋找突破，才能開創屬於自己的未來。","domain":"事業","practice":"G","action":"寫下逆境裡的一個機會，今天為它做一件事。","warn":"溫和提醒：這是給自己的激勵，不是責怪正在辛苦的人。"},{"id":45,"chakra_color":"太陽神經叢輪．黃色","title":"粉絲","phrase":"價格是短暫的數字\n價值是永遠的記憶","text":"頂級銷售是讓客戶發現自己賺到了，讓別人認為「這根本划算到犯規」，你就擁有最忠實的粉絲。","domain":"事業","practice":"G","action":"想一位客戶或朋友，為他多做一件讓他覺得「賺到了」的事。"},{"id":46,"chakra_color":"心輪．綠色","title":"羨慕","phrase":"不必羨慕別人的擁有\n要善用自己的擁有","text":"真正的寶藏就在神給你的獨特配備中，那裡有專屬你的創造方程式，當你戴上信心的眼鏡，就會看見神為你許諾的那片肥沃的田。","domain":"定位層","practice":"S","action":"寫下你羨慕的人，再寫下一樣你擁有、他沒有的東西。"},{"id":47,"chakra_color":"喉輪．天藍色","title":"無畏","phrase":"沒有人可以壟斷一切\n尤其是你的決心與毅力","text":"稀缺是一種假象，屬於你的豐盛會超越一切人為的控制，真正的資源不在倉庫裡，而在你的腦袋裡，無所畏懼就是打開機會之門的鑰匙。","domain":"財富","practice":"K","action":"寫下一個你以為缺乏的資源，再想三種取得它的方法。"},{"id":48,"chakra_color":"眉輪．靛藍色","title":"突破","phrase":"限制是窮人的藉口\n突破是富人的習慣","text":"同一個市場，有人看見飽和，有人看見缺口，致富者會把「做不到」轉變成「新機會」，因為每個白手起家的故事，都是對環境現況的叛變。","domain":"事業","practice":"G","action":"把一句「我做不到」改寫成「我可以怎麼做到」。","warn":"溫和提醒：有些限制是真的，先看清楚，再找突破口。"},{"id":49,"chakra_color":"頂輪．紫色","title":"當下","phrase":"分心是向未來賒帳\n專注是為現在儲值","text":"此時此刻100%的投入，會生成未來的紅利，把大腦的「多工模式」關掉，你會發現當下的一切都是奇蹟。","domain":"健康","practice":"U","action":"今天選一段時間關掉通知，只做一件事。"},{"id":50,"chakra_color":"七脈輪都弱．白色","title":"致富","phrase":"最大的障礙不是能力\n而是你的心態","text":"相信自己值得、配得，並能夠全力以赴的實現與神的約定，每天勇敢的往前跨一步，終將迎來你的應許之地。","domain":"財富","practice":"M","action":"寫下一個「我不配」的念頭，改寫成「我值得」。"},{"id":51,"chakra_color":"七脈輪都弱．白色","title":"想像","phrase":"停止想像\n就停止成長","text":"想像是預見未來的能力，偉大的成果都開始於一個大膽、勇敢的想像，夢想有多大，世界就有多寬，請放下一切「不可能」的念頭。","domain":"定位層","practice":"U","action":"放下「不可能」三個字，寫下一個大膽的想像。"},{"id":52,"chakra_color":"七脈輪都弱．白色","title":"踏實","phrase":"踏實腳下每一步\n登上你想要的階層","text":"當下全力以赴地做每一件事，就是走向理想工作的入場卷，機會一定會找上「準備好的人」，而不是癡癡等待的人，現在的工作就是你的舞台，未來的理想就是產生共鳴的掌聲。","domain":"事業","practice":"M","action":"把今天的工作當作通往理想的一步，認真做完一件事。"}];
+const ZY=[{"n":1,"judgment":"乾：元亨。利貞。","lines":["初九：潛龍勿用。","九二：見龍在田，利見大人。","九三：君子終日乾乾，夕惕若；厲，无咎。","九四：或躍在淵，无咎。","九五：飛龍在天，利見大人。","上九：亢龍，有悔。","用九：見羣龍无首，吉。"]},{"n":2,"judgment":"坤：元亨。利牝馬之貞。君子有攸往，先迷後得主。利西南得朋，東北喪朋。安貞，吉。","lines":["初六：履霜，堅冰至。","六二：直方大，不習无不利。","六三：含章，可貞。或從王事，无成有終。","六四：括囊，无咎无譽。","六五：黃裳，元吉。","上六：龍戰于野，其血玄黃。","用六：利永貞。"]},{"n":3,"judgment":"屯：元亨，利貞。勿用有攸往，利建侯。","lines":["初九：磐桓，利居貞，利建侯。","六二：屯如邅如，乘馬班如，匪寇婚媾，女子貞不字，十年乃字。","六三：即鹿无虞，惟入于林中，君子幾不如舍，往吝。","六四：乘馬班如，求婚媾，往，吉无不利。","九五：屯其膏；小貞吉，大貞凶。","上六：乘馬班如，泣血漣如。"]},{"n":4,"judgment":"蒙：亨。匪我求童蒙，童蒙求我。初筮告，再三瀆，瀆則不告。利貞。","lines":["初六：發蒙，利用刑人，用說桎梏，以往吝。","九二：包蒙吉，納婦吉，子克家。","六三：勿用取女，見金夫，不有躬，无攸利。","六四：困蒙，吝。","六五：童蒙，吉。","上九：擊蒙，不利為寇，利禦寇。"]},{"n":5,"judgment":"需：有孚，光亨。貞吉，利涉大川。","lines":["初九：需于郊，利用恆，无咎。","九二：需于沙，小有言，終吉。","九三：需于泥，致寇至。","六四：需于血，出自穴。","九五：需于酒食，貞吉。","上六：入于穴，有不速之客三人來，敬之終吉。"]},{"n":6,"judgment":"訟：有孚，窒，惕，中吉，終凶。利見大人，不利涉大川。","lines":["初六：不永所事，小有言，終吉。","九二：不克訟，歸而逋，其邑人三百戶无眚。","六三：食舊德，貞厲，終吉。或從王事，无成。","九四：不克訟，復即命渝，安貞吉。","九五：訟，元吉。","上九：或錫之鞶帶，終朝三褫之。"]},{"n":7,"judgment":"師：貞丈人吉，无咎。","lines":["初六：師出以律，否臧，凶。","九二：在師中吉，无咎；王三錫命。","六三：師或輿尸，凶。","六四：師左次，无咎。","六五：田有禽，利執言，无咎。長子帥師，弟子輿尸，貞凶。","上六：大君有命，開國承家，小人勿用。"]},{"n":8,"judgment":"比：吉。原筮元永貞，无咎。不寧方來，後夫凶。","lines":["初六：有孚，比之，无咎。有孚盈缶，終來有它，吉。","六二：比之自內，貞吉。","六三：比之匪人。","六四：外比之，貞吉。","九五：顯比。王用三敺，失前禽，邑人不誡，吉。","上六：比之无首，凶。"]},{"n":9,"judgment":"小畜：亨。密雲不雨，自我西郊。","lines":["初九：復自道，何其咎，吉。","九二：牽復，吉。","九三：車說輹，夫妻反目。","六四：有孚，血去惕出，无咎。","九五：有孚攣如，富以其鄰。","上九：既雨既處，尚得載，婦貞厲，月幾望，君子征凶。"]},{"n":10,"judgment":"履虎尾，不咥人，亨。","lines":["初九：素履，往无咎。","九二：履道坦坦，幽人貞吉。","六三：眇能視，跛能履，履虎尾，咥人，凶。武人為于大君。","九四：履虎尾，愬愬終吉。","九五：夬履，貞厲。","上九：視履考詳，其旋元吉。"]},{"n":11,"judgment":"泰：小往大來，吉亨。","lines":["初九：拔茅茹以其彙，征吉。","九二：包荒。用馮河，不遐遺；朋亡。得尚于中行。","九三：无平不陂，无往不復，艱貞无咎。勿恤其孚，于食有福。","六四：翩翩，不富以其鄰；不戒以孚。","六五：帝乙歸妹，以祉，元吉。","上六：城復于隍，勿用師，自邑告命，貞吝。"]},{"n":12,"judgment":"否：否之匪人，不利君子貞，大往小來。","lines":["初六，拔茅茹以其彙，貞吉。亨。","六二，包承，小人吉，大人否。亨。","六三，包羞。","九四，有命，无咎，疇離祉。","九五，休否，大人吉。其亡其亡，繫于包桑。","上九，傾否，先否後喜。"]},{"n":13,"judgment":"同人于野，亨。 利涉大川，利君子貞。","lines":["初九：同人于門，無咎。","六二：同人于宗，吝。","九三：伏戎于莽，升其高陵，三歲不興。","九四：乘其庸，弗克攻，吉。","九五：同人，先號啕而後笑。大師克相遇。","上九：同人于郊，無悔。"]},{"n":14,"judgment":"大有：元亨。","lines":["初九：无交害，匪咎，艱則无咎。","九二：大轝以載，有攸往，无咎。","九三：公用亨于天子，小人弗克。","九四：匪其尫，无咎。","六五：厥孚交如，威如；吉。","上九：自天佑之，吉无不利。"]},{"n":15,"judgment":"謙：亨，君子有終。","lines":["初六：謙謙君子，用涉大川，吉。","六二：鳴謙，貞吉。","九三：勞謙君子，有終吉。","六四：无不利，撝謙。","六五：不富，以其鄰，利用侵伐，无不利。","上六：鳴謙，利用行師，征邑國。"]},{"n":16,"judgment":"豫：利建侯行師。","lines":["初六：鳴豫，凶。","六二：介于石，不終日，貞吉。","六三：盱豫，悔。遲有悔。","九四：由豫，大有得。勿疑。朋盍戠。","六五：貞疾，恆不死。","上六：冥豫，成有渝，无咎。"]},{"n":17,"judgment":"隨：元亨。利貞。无咎。","lines":["初九：官有渝，貞吉。出門交有功。","六二：係小子，失丈夫。","六三：係丈夫，失小子。隨，有求得利，居貞。","九四：隨有獲，貞凶。有孚在道，以明，何咎。","九五：孚于嘉，吉。","上六：拘係之，乃從維之。王用亨于西山。"]},{"n":18,"judgment":"蠱：元亨。利涉大川。先甲三日，後甲三日。","lines":["初六：幹父之蠱，有子考，无咎，厲終吉。","九二：幹母之蠱，不可貞。","九三：幹父之蠱，小有悔，无大咎。","六四：裕父之蠱，往見吝。","六五：幹父之蠱，用譽。","上九：不事王侯，高尚其事。"]},{"n":19,"judgment":"臨：元亨。利貞。至于八月有凶。","lines":["初九：咸臨，貞吉。","九二：咸臨，吉无不利。","六三：甘臨，无攸利。既憂之，无咎。","六四：至臨，无咎。","六五：知臨，大君之宜，吉。","上六：敦臨，吉无咎。"]},{"n":20,"judgment":"觀：盥而不薦，有孚顒若。","lines":["初六：童觀，小人无咎，君子吝。","六二：窺觀，利女貞。","六三：觀我生，進退。","六四：觀國之光，利用賓于王。","九五：觀我生，君子无咎。","上九：觀其生，君子无咎。"]},{"n":21,"judgment":"噬嗑：亨。利用獄。","lines":["初九：屨校滅趾，无咎。","六二：噬膚滅鼻，无咎。","六三：噬昔肉，遇毒；小吝，无咎。","九四：噬乾胏，得金矢，利艱貞，吉。","六五：噬乾肉，得黃金，貞厲，无咎。","上九：何校滅耳，凶。"]},{"n":22,"judgment":"賁：亨。小利有攸往。","lines":["初九：賁其趾，舍車而徒。","六二：賁其須。","九三：賁如濡如，永貞吉。","六四：賁如皤如，白馬翰如，匪寇婚媾。","六五：賁於丘園，束帛戔戔，吝，終吉。","上九：白賁，无咎。"]},{"n":23,"judgment":"剝：不利。有攸往。","lines":["初六：剝牀以足，蔑貞凶。","六二：剝牀以辨，蔑貞凶。","六三：剝之，无咎。","六四：剝牀以膚，凶。","六五：貫魚，以宮人寵，无不利。","上九：碩果不食，君子德車，小人剝廬。"]},{"n":24,"judgment":"復：亨。出入无疾，朋來无咎。反復其道，七日來復，利有攸往。","lines":["初九：不遠復，无祇悔，元吉。","六二：休復，吉。","六三：頻復，厲无咎。","六四：中行獨復。","六五：敦復，无悔。","上六：迷復，凶，有災眚。用行師，終有大敗，以其國君，凶；至于十年，不克征。"]},{"n":25,"judgment":"无妄：元亨。利貞。其匪正有眚，不利有攸往。","lines":["初九：无妄，往吉。","六二：不耕穫，不菑畬，則利有攸往。","六三：无妄之災，或繫之牛，行人之得，邑人之災。","九四：可貞，无咎。","九五：无妄之疾，勿藥有喜。","上九：无妄，行有眚，无攸利。"]},{"n":26,"judgment":"大畜：利貞，不家食吉，利涉大川。","lines":["初九：有厲利已。","九二：輿說輹。","九三：良馬逐，利艱貞，吉。日閑輿衛，利有攸往。","六四：童牛之告，元吉。","六五：豶豕之牙，吉。","上九：何天之衢，亨。"]},{"n":27,"judgment":"頤：貞吉。觀頤，自求口實。","lines":["初九：舍爾靈龜，觀我朵頤，凶。","六二：顛頤，拂經，于丘頤，征凶。","六三：拂頤，貞凶，十年勿用，无攸利。","六四：顛頤吉，虎視眈眈，其欲逐逐，无咎。","六五：拂經，居貞吉，不可涉大川。","上九：由頤，厲吉，利涉大川。"]},{"n":28,"judgment":"大過：棟橈，利有攸往，亨。","lines":["初六：藉用白茅，无咎。","九二：枯楊生稊，老夫得其女妻，无不利。","九三：棟橈，凶。","九四：棟隆，吉。有它吝。","九五：枯楊生華，老婦得其士夫，无咎无譽。","上六：過涉滅頂，凶，无咎。"]},{"n":29,"judgment":"習坎：有孚，維心亨。行有尚。","lines":["初六：習坎，入于坎窞，凶。","九二：坎有險，求小得。","六三：來之坎坎，險且枕，入于坎窞，勿用。","六四：尊酒簋，貳用缶。内約自牖，終无咎。","九五：坎不盈，禔既平，无咎。","上六：係用徽纆，寘于叢棘，三歲不得，凶。"]},{"n":30,"judgment":"離：利貞。亨。畜牝牛，吉。","lines":["初九：履錯然，敬之无咎。","六二：黃離，元吉。","九三：日昃之離，不鼓缶而歌，則大耋之差，凶。","九四：突如其來如，焚如，死如，棄如。","六五：出涕沱若，戚嗟若，吉。","上九：王用出征，有嘉折首，獲匪其醜，无咎。"]},{"n":31,"judgment":"咸：亨。利貞。取女吉。","lines":["初六：咸其拇。","六二：咸其腓，凶，居吉。","九三：咸其股，執其隨，往吝。","九四：貞吉悔亡，憧憧往來，朋從爾思。","九五：咸其脢，无悔。","上六：咸其輔，頰，舌。"]},{"n":32,"judgment":"恆：亨，无咎。利貞，利有攸往。","lines":["初六：浚恆，貞凶，无攸利。","九二：悔亡。","九三：不恆其德，或承之羞，貞吝。","九四：田无禽。","六五：恆其德，貞，婦人吉，夫子凶。","上六：震恆，凶。"]},{"n":33,"judgment":"遯：亨。小利貞。","lines":["初六：遯尾，厲，勿用有攸往。","六二：執之用黃牛之革，莫之勝說。","九三：係遯，有疾厲，畜臣妾吉。","九四：好遯君子吉，小人否。","九五：嘉遯，貞吉。","上九：肥遯，无不利。"]},{"n":34,"judgment":"大壯：利貞。","lines":["初九：壯于趾，征凶，有孚。","九二：貞吉。","九三：小人用壯，君子用罔，貞厲。羝羊觸藩，羸其角。","九四：貞吉悔亡，藩決不羸，壯于大轝之腹。","六五：喪羊于易，无悔。","上六：羝羊觸藩，不能退，不能遂，无攸利，艱則吉。"]},{"n":35,"judgment":"晉：康侯用錫馬蕃庶，晝日三接。","lines":["初六：晉如，摧如，貞吉。罔孚，裕无咎。","六二：晉如，愁如，貞吉。受茲介福，于其王母。","六三：眾允，悔亡。","九四：晉如鼫鼠，貞厲。","六五：悔亡，矢得勿恤，往吉无不利。","上九：晉其角，維用伐邑，厲吉无咎，貞吝。"]},{"n":36,"judgment":"明夷：利艱貞。","lines":["初九：明夷于飛，垂其翼。君子于行，三日不食，有攸往，主人有言。","六二：明夷，夷于左股，用拯馬壯，吉。","九三：明夷于南狩，得其大首，不可疾貞。","六四：入于左腹，獲明夷之心，于出門庭。","六五：箕子之明夷，利貞。","上六：不明晦，初登于天，後入于地。"]},{"n":37,"judgment":"家人：利女貞。","lines":["初九：閑有家，悔亡。","六二：无攸遂，在中饋，貞吉。","九三：家人嗃嗃，悔厲吉；婦子嘻嘻，終吝。","六四：富家，大吉。","九五：王假有家，勿恤。吉。","上九：有孚威如，終吉。"]},{"n":38,"judgment":"睽：小事吉。","lines":["初九：悔亡，喪馬勿逐，自復；見惡人无咎。","九二：遇主于巷，无咎。","六三：見輿曳，其牛𧤊，其人天且劓，无初有終。","九四：睽孤，遇元夫，交孚，厲无咎。","六五：悔亡，厥宗噬膚，往何咎。","上九：睽孤， 見豕負涂，載鬼一車， 先張之弧，後說之弧，匪寇婚媾，往遇雨則吉。"]},{"n":39,"judgment":"蹇：利西南，不利東北；利見大人，貞吉。","lines":["初六：往蹇，來譽。","六二：王臣蹇蹇，匪躬之故。","九三：往蹇來反。","六四：往蹇來連。","九五：大蹇朋來。","上六：往蹇來碩，吉；利見大人。"]},{"n":40,"judgment":"解：利西南，无所往，其來復吉。有攸往，夙吉。","lines":["初六：无咎。","九二：田獲三狐，得黃矢，貞吉。","六三：負且乘，致寇至，貞吝。","九四：解而拇，朋至斯孚。","六五：君子惟有解，吉；有孚于小人。","上六：公用射隼，于高墉之上，獲之，无不利。"]},{"n":41,"judgment":"損：有孚，元吉。无咎，可貞，利有攸往。曷之用？二簋可用享。","lines":["初九：祀事遄往，无咎，酌損之。","九二：利貞，征凶，弗損益之。","六三：三人行，則損一人；一人行，則得其友。","六四：損其疾，使遄有喜，无咎。","六五：或益之，十朋之龜弗克違，元吉。","上九：弗損益之，无咎，貞吉，利有攸往，得臣无家。"]},{"n":42,"judgment":"益：利有攸往。利涉大川。","lines":["初九：利用為大作，元吉，无咎。","六二：或益之，十朋之龜弗克違，永貞吉。王用享于帝，吉。","六三：益之用凶事，无咎。有孚中行，告公用圭。","六四：中行，告公從。利用為依遷國。","九五：有孚惠心，勿問元吉。有孚惠我德。","上九：莫益之，或擊之，立心勿恆，凶。"]},{"n":43,"judgment":"夬：揚于王庭，孚號，有厲，告自邑，不利即戎，利有攸往。","lines":["初九：壯于前趾，往不勝為咎。","九二：惕號，莫夜有戎，勿恤。","九三：壯于頄，有凶。君子夬夬，獨行遇雨，若濡有慍，无咎。","九四：臀无膚，其行次且。牽羊悔亡，聞言不信。","九五：莧陸夬夬，中行无咎。","上六：无號，終有凶。"]},{"n":44,"judgment":"姤：女壯，勿用取女。","lines":["初六：系于金柅，貞吉，有攸往，見凶，羸豕，孚，蹢躅。","九二：包有魚，无咎，不利賓。","九三：臀无膚，其行次且，厲，无大咎。","九四：包无魚，起凶。","九五：以杞包瓜，含章，有隕自天。","上九：姤其角，吝，无咎。"]},{"n":45,"judgment":"萃：王假有廟，利見大人，亨。利貞。用大牲吉，利有攸往。","lines":["初六：有孚不終，乃亂乃萃，若號一握為笑，勿恤，往无咎。","六二：引吉，无咎，孚乃利用禴。","六三：萃如，嗟如，无攸利，往无咎，小吝。","九四：大吉，无咎。","九五：萃有位，无咎。匪孚，元永貞，悔亡。","上六：齎資涕洟，无咎。"]},{"n":46,"judgment":"升：元亨，用見大人，勿恤，南征吉。","lines":["初六：允升，大吉。","九二：孚乃利用禴，无咎。","九三：升虛邑。","六四：王用享于岐山，吉无咎。","六五：貞吉，升階。","上六：冥升，利于不息之貞。"]},{"n":47,"judgment":"困：亨，貞大人吉，无咎，有言不信。","lines":["初六：臀困于株木，入于幽谷，三歲不覿。","九二：困于酒食，朱紱方來，利用亨祀，征凶，无咎。","六三：困于石，據于蒺蔾，入于其宮，不見其妻，凶。","九四：來荼荼，困于金轝，吝，有終。","九五：劓刖，困于赤紱，乃徐有說，利用祭祀。","上六：困于葛藟，于臲卼，曰動悔。有悔，征吉。"]},{"n":48,"judgment":"井：改邑不改井，无喪无得，往來井井。汔至亦未繘井。羸其瓶，凶。","lines":["初六：井泥不食，舊井无禽。","九二：井谷射鮒，瓮敝漏。","九三：井渫不食，為我心惻，可用汲，王明，並受其福。","六四：井甃，无咎。","九五：井冽，寒泉食。","上六：井收勿幕，有孚元吉。"]},{"n":49,"judgment":"革：已日乃孚，元亨。利貞。悔亡。","lines":["初九：鞏用黃牛之革。","六二：已日乃革之，征吉，无咎。","九三：征凶，貞厲，革言三就，有孚。","九四：悔亡，有孚改命，吉。","九五：大人虎變，未占有孚。","上六：君子豹變，小人革面，征凶，居貞吉。"]},{"n":50,"judgment":"鼎：元吉，亨。","lines":["初六：鼎顛趾，利出否，得妾以其子，无咎。","九二：鼎有實，我仇有疾，不我能即，吉。","九三：鼎耳革，其行塞，雉膏不食，方雨虧悔，終吉。","九四：鼎折足，覆公餗，其刑渥，凶。","六五：鼎黃耳金鉉，利貞。","上九：鼎玉鉉，大吉，无不利。"]},{"n":51,"judgment":"震：亨。震來虩虩，笑言啞啞。震驚百里，不喪匕鬯。","lines":["初九：震來虩虩，後笑言啞啞，吉。","六二：震來厲，億喪貝，躋于九陵，勿逐，七日得。","六三：震蘇蘇，震行无眚。","九四：震遂泥。","六五：震往來厲，億无喪，有事。","上六：震索索，視矍矍，征凶。震不于其躬，于其鄰，无咎。婚媾有言。"]},{"n":52,"judgment":"艮：艮其背，不獲其身，行其庭，不見其人，无咎。","lines":["初六：艮其趾，无咎，利永貞。","六二：艮其腓，不拯其隨，其心不快。","九三：艮其限，裂其夤，厲閽心。","六四：艮其身，无咎。","六五：艮其輔，言有孚，悔亡。","上九：敦艮，吉。"]},{"n":53,"judgment":"漸：女歸吉，利貞。","lines":["初六：鴻漸于干，小子厲，有言，无咎。","六二：鴻漸于磐，飲食衎衎，吉。","九三：鴻漸于陸，夫征不復，婦孕不育，凶；利禦寇。","六四：鴻漸于木，或得其桷，无咎。","九五：鴻漸于陵，婦三歲不孕，終莫之勝，吉。","上九：鴻漸于陸，其羽可用為儀，吉。"]},{"n":54,"judgment":"歸妹：征凶，无攸利。","lines":["初九：歸妹以娣，跛能履，征吉。","九二：眇能視，利幽人之貞。","六三：歸妹以須，反歸以娣。","九四：歸妹愆期，遲歸有時。","六五：帝乙歸妹，其君之袂，不如其娣之袂良，月幾望，吉。","上六：女承筐无實，士刲羊无血，无攸利。"]},{"n":55,"judgment":"豐：亨。王假之，勿憂，宜日中。","lines":["初九：遇其配主，雖旬无咎，往有尚。","六二：豐其蔀，日中見斗，往得疑疾，有孚發若，吉。","九三：豐其沛，日中見沬，折其右肱，无咎。","九四：豐其蔀，日中見斗，遇其夷主，吉。","六五：來章，有慶譽，吉。","上六：豐其屋，蔀其家，窺其戶，闃其无人，三歲不觌，凶。"]},{"n":56,"judgment":"旅：小亨，旅貞吉。","lines":["初六：旅瑣瑣，斯其所取災。","六二：旅即次，懷其資，得僮僕貞。","九三：旅焚其次，喪其僮僕，貞厲。","九四：旅于處，得其資斧，我心不快。","六五：射雉一矢亡，終以譽命。","上九：鳥焚其巢，旅人先笑後號咷。喪牛于易，凶。"]},{"n":57,"judgment":"巽：小亨。利有攸往。利見大人。","lines":["初六：進退，利武人之貞。","九二：巽在牀下，用史巫紛若，吉无咎。","九三：頻巽，吝。","六四：悔亡，田獲三品。","九五：貞吉悔亡，无不利。无初有終，先庚三日，後庚三日，吉。","上九：巽在牀下，喪其資斧，貞凶。"]},{"n":58,"judgment":"兌：亨。利貞。","lines":["初九：和兌，吉。","九二：孚兌，吉，悔亡。","六三：來兌，凶。","九四：商兌，未寧，介疾有喜。","九五：孚于剝，有厲。","上六：引兌。"]},{"n":59,"judgment":"渙：亨，王假有廟，利涉大川，利貞。","lines":["初六：用拯馬壯，吉，悔亡。","九二：渙奔其机，悔亡。","六三：渙其躬，无悔。","六四：渙其群，元吉。渙有丘，匪夷所思。","九五：渙汗其大號，渙王居，无咎。","上九：渙其血，去逖出，无咎。"]},{"n":60,"judgment":"節：亨。苦節不可貞。","lines":["初九：不出戶庭，无咎。","九二：不出門庭，凶。","六三：不節若，則嗟若，无咎。","六四：安節，亨。","九五：甘節，吉；往有尚。","上六：苦節，貞凶，悔亡。"]},{"n":61,"judgment":"中孚：豚魚吉，利涉大川，利貞。","lines":["初九：虞吉，有它不燕。","九二：鳴鶴在陰，其子和之，我有好爵，吾與爾靡之。","六三：得敵，或鼓或罷，或泣或歌。","六四：月既望，馬匹亡，无咎。","九五：有孚攣如，无咎。","上九：翰音登于天，貞凶。"]},{"n":62,"judgment":"小過：亨。利貞。可小事，不可大事。飛鳥遺之音，不宜上宜下，大吉。","lines":["初六：飛鳥以凶。","六二：過其祖，遇其妣；不及其君，遇其臣；无咎。","九三：弗過防之，從或戕之，凶。","九四：无咎，弗過遇之。往厲必戒，勿用永貞。","六五：密雲不雨，自我西郊，公弋取彼在穴。","上六：弗遇過之，飛鳥離之，凶，是謂災眚。"]},{"n":63,"judgment":"既濟：亨小。利貞。初吉終亂。","lines":["初九：曳其輪，濡其尾，无咎。","六二：婦喪其茀，勿逐，七日得。","九三：高宗伐鬼方，三年克之，小人勿用。","六四：繻有衣袽，終日戒。","九五：東鄰殺牛，不如西鄰之禴祭，實受其福。","上六：濡其首，厲。"]},{"n":64,"judgment":"未濟：亨。小狐汔濟，濡其尾，无攸利。","lines":["初六：濡其尾，吝。","九二：曳其輪，貞吉。","六三：未濟，征凶，利涉大川。","九四：貞吉，悔亡，震用伐鬼方，三年有賞于大國。","六五：貞吉，无悔，君子之光，有孚，吉。","上九：有孚于飲酒，无咎，濡其首，有孚失是。"]}];
+const MANTRAS=[{"id":"00","name":"鐘聲三響","purpose":"鐘聲版","zh":"","roman":"","file":"m00.mp3","repeat_marks":[3.0,6.0]},{"id":"01","name":"文殊菩薩心咒","purpose":"智慧","zh":"嗡‧阿‧喇‧巴‧札‧那‧諦","roman":"om ah ra pa tsa na dhih","file":"m01.mp3","repeat_marks":[2.3,4.52]},{"id":"02","name":"觀音菩薩六字大明咒","purpose":"慈悲","zh":"嗡‧嘛‧呢‧叭（或唄）‧咪‧吽","roman":"om mani peme hung","file":"m02.mp3","repeat_marks":[2.11,4.24]},{"id":"03","name":"地藏菩薩滅定業真言","purpose":"解厄","zh":"唵‧鉢囉末鄰陀寧‧娑婆訶","roman":"oṃ pramardane svāhā","file":"m03.mp3","repeat_marks":[3.1,6.19]},{"id":"04","name":"獅吼觀音心咒","purpose":"療癒力","zh":"嗡‧阿‧舍‧星納哈達‧吽‧帕","roman":"oṃ ah hri simhanada hum phat","file":"m04.mp3","repeat_marks":[2.88,5.89]},{"id":"05","name":"彌勒菩薩事業咒","purpose":"展開行動，不可思議能量","zh":"嗡‧麥特利‧麥特利‧薩彌地‧娑婆訶","roman":"Om Maitri Maitri Samidi Svaha","file":"m05.mp3","repeat_marks":[3.13,6.4]},{"id":"06","name":"彌勒佛誓願陀羅尼的心咒","purpose":"展開行動，不可思議能量","zh":"嗡‧摩希‧摩希‧摩訶摩希‧娑婆訶","roman":"oṃ mohi mohi mahā mohi svāhā","file":"m06.mp3","repeat_marks":[2.93,5.95]},{"id":"07","name":"雨寶心真言","purpose":"傳統稱為無病發財咒","zh":"嗡‧瓦蘇達雷‧娑哈","roman":"oṃ vasudhāre svāhā","file":"m07.mp3","repeat_marks":[2.25,4.55]},{"id":"08","name":"淨法界真言","purpose":"淨化","zh":"唵‧㘕‧娑訶","roman":"oṃ raṃ svāhā","file":"m08.mp3","repeat_marks":[2.32,4.58]},{"id":"09","name":"文殊一字咒","purpose":"護身","zh":"唵‧齒林姆","roman":"oṃ chrūṃ","file":"m09.mp3","repeat_marks":[1.44,2.87]},{"id":"10","name":"淨土變真言","purpose":"淨土","zh":"唵‧僕‧刊姆","roman":"oṃ bhūḥ khaṃ","file":"m10.mp3","repeat_marks":[1.54,3.09]},{"id":"11","name":"補闕真言","purpose":"強化．補漏","zh":"唵‧部林姆","roman":"oṃ bhrūṃ","file":"m11.mp3","repeat_marks":[1.41,2.87]},{"id":"12","name":"大隨求心中真言","purpose":"傳統稱為心想事成","zh":"唵‧跛囉跛囉‧三跋囉三跋囉‧印捺哩野‧尾戍馱𩕳‧吽吽‧嚕嚕‧左隸‧娑婆賀","roman":"oṃ bhara bhara saṃbhara saṃbhara indriya-viśodhani hūṃ hūṃ ruru cale svāhā","file":"m12.mp3","repeat_marks":[6.6,13.67]},{"id":"13","name":"普賢菩薩心咒","purpose":"安定身心與福慧","zh":"唵‧梭‧嘎呀‧梭哈","roman":"ōng suō gā yā suō hā","file":"m13.mp3","repeat_marks":[2.53,5.25]}];
+const HEXV=["剛健自強，主動開創，也要提防過剛。","厚德承載，順勢配合，以柔成事。","萬事起頭難，先立根基，找好幫手。","還看不清的時候，虛心求教，打好基礎。","時機未到，耐心等待，把實力養足。","有爭執，宜和解退讓，不宜纏鬥。","需要組織與紀律，選對帶頭的人。","親近合作，找到可以互相扶持的人。","小有積累，力量還不夠，先蓄後發。","如踩虎尾，謹慎守禮可保平安。","上下相通，順利亨通，居安思危。","閉塞不通，守住本分，靜待轉機。","志同道合，敞開心胸與人共事。","收穫豐盛，謙和分享才能長久。","謙虛退讓，反而得到更多。","心情愉悅，事先準備，順勢而行。","隨時應變，跟隨對的人與方向。","積弊已久，正是整頓革新的時機。","機會臨近，主動親近，用心經營。","先觀察全局，也讓自己成為值得看的榜樣。","有東西卡住，要果斷處理，明辨是非。","修飾美化，但不要忘了本質。","根基被侵蝕，宜守不宜進。","一陽來復，重新開始，回到正道。","真誠不妄為，不投機，順其自然。","大量積蓄，厚積薄發。","留意養生與言語，養己也養人。","負擔過重，需要非常之舉來調整。","險中有險，守住誠信，一步一步走出來。","光明有所依附，找到可以依靠的正道。","彼此感應，以真心打動人。","持之以恆，守住長久之道。","時勢不利，適時退避，保全實力。","力量強盛，更要守正，不要逞強。","步步上升，光明前進。","光明受傷，韜光養晦，內明外柔。","經營家庭，各安其位，從自己做起。","意見相左，求同存異，小事可成。","前路艱難，停下反省，向外求助。","困難解除，把握時機，寬恕放下。","先減損一些，換來更大的益處。","增益之時，助人也助己，宜積極行動。","下定決心，果斷清除障礙。","不期而遇，留意誘惑與變數。","人才聚集，凝聚共識。","循序上升，積小成大。","受困之時，守住信念，少說多做。","資源源源不絕，先修好自己的井。","改革之時，時機成熟才變。","除舊布新，穩住新局。","突如其來的震動，戒慎反省後能安。","適可而止，該停就停，安住當下。","循序漸進，不可躁進。","名分未正，謹慎看待開始的方式。","盛大豐盈，把握當下，盛極要思衰。","在外漂泊，謙和謹慎，守住分寸。","柔順深入，持續滲透。","喜悅交流，以誠相待。","人心渙散，重新凝聚。","有所節制，適度才能長久。","內心誠信，感動他人。","小事可為，大事宜緩，宜低調。","事已完成，守成防變。","尚未完成，充滿可能，謹慎前行。"];
+const PRACTICE={"A":"五域定位（01A）","C":"人生的一句話（01C）","F":"Q-FAST（01D）","H":"Q-HEAL 釋放情緒（01D）","S":"看見卡（01F）","K":"人生資本盤點表（01G）","G":"個人戰略定位工具（01G）","M":"人生五域平衡月報表（01G）","U":"潛意識引導（01H）"};
+const MANDALA="\u003csvg viewBox=\"0 0 600 600\" xmlns=\"http://www.w3.org/2000/svg\">\u003cg class=\"m-a\">\u003ccircle cx=\"300\" cy=\"300\" r=\"292\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\".55\"/>\u003cline x1=\"300.0\" y1=\"8.0\" x2=\"300.0\" y2=\"32.0\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"317.0\" y1=\"8.5\" x2=\"316.2\" y2=\"22.5\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"333.9\" y1=\"10.0\" x2=\"332.3\" y2=\"23.9\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"350.7\" y1=\"12.4\" x2=\"348.3\" y2=\"26.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"367.3\" y1=\"15.9\" x2=\"364.1\" y2=\"29.5\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"383.7\" y1=\"20.3\" x2=\"379.7\" y2=\"33.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"399.9\" y1=\"25.6\" x2=\"395.1\" y2=\"38.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"415.7\" y1=\"31.9\" x2=\"410.1\" y2=\"44.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"431.0\" y1=\"39.1\" x2=\"424.8\" y2=\"51.6\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"446.0\" y1=\"47.1\" x2=\"434.0\" y2=\"67.9\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"460.5\" y1=\"56.0\" x2=\"452.8\" y2=\"67.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"474.4\" y1=\"65.8\" x2=\"466.0\" y2=\"77.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"487.7\" y1=\"76.3\" x2=\"478.7\" y2=\"87.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"500.4\" y1=\"87.6\" x2=\"490.8\" y2=\"97.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"512.4\" y1=\"99.6\" x2=\"502.2\" y2=\"109.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"523.7\" y1=\"112.3\" x2=\"513.0\" y2=\"121.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"534.2\" y1=\"125.6\" x2=\"523.0\" y2=\"134.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"544.0\" y1=\"139.5\" x2=\"532.3\" y2=\"147.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"552.9\" y1=\"154.0\" x2=\"532.1\" y2=\"166.0\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"560.9\" y1=\"169.0\" x2=\"548.4\" y2=\"175.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"568.1\" y1=\"184.3\" x2=\"555.3\" y2=\"189.9\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"574.4\" y1=\"200.1\" x2=\"561.2\" y2=\"204.9\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"579.7\" y1=\"216.3\" x2=\"566.3\" y2=\"220.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"584.1\" y1=\"232.7\" x2=\"570.5\" y2=\"235.9\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"587.6\" y1=\"249.3\" x2=\"573.8\" y2=\"251.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"590.0\" y1=\"266.1\" x2=\"576.1\" y2=\"267.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"591.5\" y1=\"283.0\" x2=\"577.5\" y2=\"283.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"592.0\" y1=\"300.0\" x2=\"568.0\" y2=\"300.0\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"591.5\" y1=\"317.0\" x2=\"577.5\" y2=\"316.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"590.0\" y1=\"333.9\" x2=\"576.1\" y2=\"332.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"587.6\" y1=\"350.7\" x2=\"573.8\" y2=\"348.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"584.1\" y1=\"367.3\" x2=\"570.5\" y2=\"364.1\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"579.7\" y1=\"383.7\" x2=\"566.3\" y2=\"379.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"574.4\" y1=\"399.9\" x2=\"561.2\" y2=\"395.1\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"568.1\" y1=\"415.7\" x2=\"555.3\" y2=\"410.1\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"560.9\" y1=\"431.0\" x2=\"548.4\" y2=\"424.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"552.9\" y1=\"446.0\" x2=\"532.1\" y2=\"434.0\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"544.0\" y1=\"460.5\" x2=\"532.3\" y2=\"452.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"534.2\" y1=\"474.4\" x2=\"523.0\" y2=\"466.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"523.7\" y1=\"487.7\" x2=\"513.0\" y2=\"478.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"512.4\" y1=\"500.4\" x2=\"502.2\" y2=\"490.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"500.4\" y1=\"512.4\" x2=\"490.8\" y2=\"502.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"487.7\" y1=\"523.7\" x2=\"478.7\" y2=\"513.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"474.4\" y1=\"534.2\" x2=\"466.0\" y2=\"523.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"460.5\" y1=\"544.0\" x2=\"452.8\" y2=\"532.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"446.0\" y1=\"552.9\" x2=\"434.0\" y2=\"532.1\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"431.0\" y1=\"560.9\" x2=\"424.8\" y2=\"548.4\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"415.7\" y1=\"568.1\" x2=\"410.1\" y2=\"555.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"399.9\" y1=\"574.4\" x2=\"395.1\" y2=\"561.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"383.7\" y1=\"579.7\" x2=\"379.7\" y2=\"566.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"367.3\" y1=\"584.1\" x2=\"364.1\" y2=\"570.5\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"350.7\" y1=\"587.6\" x2=\"348.3\" y2=\"573.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"333.9\" y1=\"590.0\" x2=\"332.3\" y2=\"576.1\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"317.0\" y1=\"591.5\" x2=\"316.2\" y2=\"577.5\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"300.0\" y1=\"592.0\" x2=\"300.0\" y2=\"568.0\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"283.0\" y1=\"591.5\" x2=\"283.8\" y2=\"577.5\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"266.1\" y1=\"590.0\" x2=\"267.7\" y2=\"576.1\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"249.3\" y1=\"587.6\" x2=\"251.7\" y2=\"573.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"232.7\" y1=\"584.1\" x2=\"235.9\" y2=\"570.5\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"216.3\" y1=\"579.7\" x2=\"220.3\" y2=\"566.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"200.1\" y1=\"574.4\" x2=\"204.9\" y2=\"561.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"184.3\" y1=\"568.1\" x2=\"189.9\" y2=\"555.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"169.0\" y1=\"560.9\" x2=\"175.2\" y2=\"548.4\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"154.0\" y1=\"552.9\" x2=\"166.0\" y2=\"532.1\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"139.5\" y1=\"544.0\" x2=\"147.2\" y2=\"532.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"125.6\" y1=\"534.2\" x2=\"134.0\" y2=\"523.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"112.3\" y1=\"523.7\" x2=\"121.3\" y2=\"513.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"99.6\" y1=\"512.4\" x2=\"109.2\" y2=\"502.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"87.6\" y1=\"500.4\" x2=\"97.8\" y2=\"490.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"76.3\" y1=\"487.7\" x2=\"87.0\" y2=\"478.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"65.8\" y1=\"474.4\" x2=\"77.0\" y2=\"466.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"56.0\" y1=\"460.5\" x2=\"67.7\" y2=\"452.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"47.1\" y1=\"446.0\" x2=\"67.9\" y2=\"434.0\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"39.1\" y1=\"431.0\" x2=\"51.6\" y2=\"424.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"31.9\" y1=\"415.7\" x2=\"44.7\" y2=\"410.1\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"25.6\" y1=\"399.9\" x2=\"38.8\" y2=\"395.1\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"20.3\" y1=\"383.7\" x2=\"33.7\" y2=\"379.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"15.9\" y1=\"367.3\" x2=\"29.5\" y2=\"364.1\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"12.4\" y1=\"350.7\" x2=\"26.2\" y2=\"348.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"10.0\" y1=\"333.9\" x2=\"23.9\" y2=\"332.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"8.5\" y1=\"317.0\" x2=\"22.5\" y2=\"316.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"8.0\" y1=\"300.0\" x2=\"32.0\" y2=\"300.0\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"8.5\" y1=\"283.0\" x2=\"22.5\" y2=\"283.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"10.0\" y1=\"266.1\" x2=\"23.9\" y2=\"267.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"12.4\" y1=\"249.3\" x2=\"26.2\" y2=\"251.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"15.9\" y1=\"232.7\" x2=\"29.5\" y2=\"235.9\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"20.3\" y1=\"216.3\" x2=\"33.7\" y2=\"220.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"25.6\" y1=\"200.1\" x2=\"38.8\" y2=\"204.9\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"31.9\" y1=\"184.3\" x2=\"44.7\" y2=\"189.9\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"39.1\" y1=\"169.0\" x2=\"51.6\" y2=\"175.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"47.1\" y1=\"154.0\" x2=\"67.9\" y2=\"166.0\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"56.0\" y1=\"139.5\" x2=\"67.7\" y2=\"147.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"65.8\" y1=\"125.6\" x2=\"77.0\" y2=\"134.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"76.3\" y1=\"112.3\" x2=\"87.0\" y2=\"121.3\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"87.6\" y1=\"99.6\" x2=\"97.8\" y2=\"109.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"99.6\" y1=\"87.6\" x2=\"109.2\" y2=\"97.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"112.3\" y1=\"76.3\" x2=\"121.3\" y2=\"87.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"125.6\" y1=\"65.8\" x2=\"134.0\" y2=\"77.0\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"139.5\" y1=\"56.0\" x2=\"147.2\" y2=\"67.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"154.0\" y1=\"47.1\" x2=\"166.0\" y2=\"67.9\" stroke=\"#F2C230\" stroke-opacity=\"0.7\" stroke-width=\"1.2\"/>\u003cline x1=\"169.0\" y1=\"39.1\" x2=\"175.2\" y2=\"51.6\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"184.3\" y1=\"31.9\" x2=\"189.9\" y2=\"44.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"200.1\" y1=\"25.6\" x2=\"204.9\" y2=\"38.8\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"216.3\" y1=\"20.3\" x2=\"220.3\" y2=\"33.7\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"232.7\" y1=\"15.9\" x2=\"235.9\" y2=\"29.5\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"249.3\" y1=\"12.4\" x2=\"251.7\" y2=\"26.2\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"266.1\" y1=\"10.0\" x2=\"267.7\" y2=\"23.9\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003cline x1=\"283.0\" y1=\"8.5\" x2=\"283.8\" y2=\"22.5\" stroke=\"#F2C230\" stroke-opacity=\"0.35\" stroke-width=\"1.2\"/>\u003c/g>\u003cg class=\"m-b\">\u003ccircle cx=\"300\" cy=\"300\" r=\"258\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\".4\" stroke-width=\"2\" stroke-dasharray=\"1 9 24 9\"/>\u003crect x=\"295.0\" y=\"37.0\" width=\"10\" height=\"10\" transform=\"rotate(45 300.0 42.0)\" fill=\"#F2C230\"/>\u003crect x=\"553.0\" y=\"295.0\" width=\"10\" height=\"10\" transform=\"rotate(45 558.0 300.0)\" fill=\"#F2C230\"/>\u003crect x=\"295.0\" y=\"553.0\" width=\"10\" height=\"10\" transform=\"rotate(45 300.0 558.0)\" fill=\"#F2C230\"/>\u003crect x=\"37.0\" y=\"295.0\" width=\"10\" height=\"10\" transform=\"rotate(45 42.0 300.0)\" fill=\"#F2C230\"/>\u003c/g>\u003cg class=\"m-c\">\u003ccircle cx=\"300\" cy=\"300\" r=\"236\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\".22\"/>\u003ccircle cx=\"300.0\" cy=\"64.0\" r=\"13\" fill=\"#e0503a\" opacity=\".22\"/>\u003ccircle cx=\"300.0\" cy=\"64.0\" r=\"6\" fill=\"#e0503a\"/>\u003ccircle cx=\"484.5\" cy=\"152.9\" r=\"13\" fill=\"#ee8a35\" opacity=\".22\"/>\u003ccircle cx=\"484.5\" cy=\"152.9\" r=\"6\" fill=\"#ee8a35\"/>\u003ccircle cx=\"530.1\" cy=\"352.5\" r=\"13\" fill=\"#efc434\" opacity=\".22\"/>\u003ccircle cx=\"530.1\" cy=\"352.5\" r=\"6\" fill=\"#efc434\"/>\u003ccircle cx=\"402.4\" cy=\"512.6\" r=\"13\" fill=\"#5cb377\" opacity=\".22\"/>\u003ccircle cx=\"402.4\" cy=\"512.6\" r=\"6\" fill=\"#5cb377\"/>\u003ccircle cx=\"197.6\" cy=\"512.6\" r=\"13\" fill=\"#5fb6e6\" opacity=\".22\"/>\u003ccircle cx=\"197.6\" cy=\"512.6\" r=\"6\" fill=\"#5fb6e6\"/>\u003ccircle cx=\"69.9\" cy=\"352.5\" r=\"13\" fill=\"#6a78d6\" opacity=\".22\"/>\u003ccircle cx=\"69.9\" cy=\"352.5\" r=\"6\" fill=\"#6a78d6\"/>\u003ccircle cx=\"115.5\" cy=\"152.9\" r=\"13\" fill=\"#a674d6\" opacity=\".22\"/>\u003ccircle cx=\"115.5\" cy=\"152.9\" r=\"6\" fill=\"#a674d6\"/>\u003c/g>\u003cg class=\"m-lotus\">\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(0.00 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(22.50 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(45.00 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(67.50 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(90.00 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(112.50 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(135.00 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(157.50 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(180.00 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(202.50 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(225.00 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(247.50 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(270.00 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(292.50 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(315.00 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 180Q340 133.0 300 86Q260 133.0 300 180Z\" transform=\"rotate(337.50 300 300)\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\"0.55\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 234Q344 184.0 300 134Q256 184.0 300 234Z\" transform=\"rotate(22.50 300 300)\" fill=\"rgba(242,194,48,.05)\" stroke=\"#F2C230\" stroke-opacity=\"0.75\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 234Q344 184.0 300 134Q256 184.0 300 234Z\" transform=\"rotate(67.50 300 300)\" fill=\"rgba(242,194,48,.05)\" stroke=\"#F2C230\" stroke-opacity=\"0.75\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 234Q344 184.0 300 134Q256 184.0 300 234Z\" transform=\"rotate(112.50 300 300)\" fill=\"rgba(242,194,48,.05)\" stroke=\"#F2C230\" stroke-opacity=\"0.75\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 234Q344 184.0 300 134Q256 184.0 300 234Z\" transform=\"rotate(157.50 300 300)\" fill=\"rgba(242,194,48,.05)\" stroke=\"#F2C230\" stroke-opacity=\"0.75\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 234Q344 184.0 300 134Q256 184.0 300 234Z\" transform=\"rotate(202.50 300 300)\" fill=\"rgba(242,194,48,.05)\" stroke=\"#F2C230\" stroke-opacity=\"0.75\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 234Q344 184.0 300 134Q256 184.0 300 234Z\" transform=\"rotate(247.50 300 300)\" fill=\"rgba(242,194,48,.05)\" stroke=\"#F2C230\" stroke-opacity=\"0.75\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 234Q344 184.0 300 134Q256 184.0 300 234Z\" transform=\"rotate(292.50 300 300)\" fill=\"rgba(242,194,48,.05)\" stroke=\"#F2C230\" stroke-opacity=\"0.75\" stroke-width=\"1.4\"/>\u003cpath d=\"M300 234Q344 184.0 300 134Q256 184.0 300 234Z\" transform=\"rotate(337.50 300 300)\" fill=\"rgba(242,194,48,.05)\" stroke=\"#F2C230\" stroke-opacity=\"0.75\" stroke-width=\"1.4\"/>\u003cpolygon points=\"300.0,188.0 397.0,356.0 203.0,356.0\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\".5\" stroke-width=\"1.2\"/>\u003cpolygon points=\"300.0,412.0 203.0,244.0 397.0,244.0\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\".5\" stroke-width=\"1.2\"/>\u003ccircle cx=\"300\" cy=\"300\" r=\"120\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\".45\"/>\u003ccircle cx=\"300\" cy=\"300\" r=\"62\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\".7\"/>\u003ccircle cx=\"300\" cy=\"300\" r=\"44\" fill=\"none\" stroke=\"#F2C230\" stroke-opacity=\".35\" stroke-dasharray=\"2 5\"/>\u003c/g>\u003c/svg>";
+const BLESS=["願你身體安康、心智清明、靈魂自在，三者同修，活出圓滿。","願你被所愛的人圍繞，也成為讓他們幸福的那道光。","願你在困境裡仍看得見值得感謝的事，讓感恩照亮前路。","願你不認命，也不被命運定義，親手打開屬於你的門。","願每一個挑戰都讓你更強大，每一份支持都讓你更溫暖。","願你遇見對的人，每一次相遇都成為生命的禮物。","願你多給的每一份用心，都以意想不到的方式回到你身上。","願你的創造源源不絕，豐盛如音樂般在生命裡響起。","願時間溫柔縫補你的傷，把它們織成最堅韌的網。","願你的想法成為財富的種子，行動成為豐收的鐮刀。","願你的努力扎根、發芽，在對的季節盛開結果。","願你看見自己的天賦，讓它點亮你，也照亮別人。","願你不必和人爭搶，因為你有能力種出一片新的麥田。","願你懂得放手，在放下的那一刻擁抱更多。","願過去的陰影散去，今天的陽光完整地照在你身上。","願你心裡的想像，都化為行動，一一簽收。","願你在害怕的時候依然敢於前進，因為你值得最好的。","願你心中描繪的美好畫面，一筆一筆成為真實。","願你敢想、敢要，也理直氣壯地得到。","願你知道自己從不孤單，所需的資源都已在路上。","願你找到值得全心投入的事，燃起源源不絕的熱情。","願你看懂世界的能力日日增長，換個想法，就換個活法。","願你下定決心的那一刻，世界都為你讓路。","願你雜念散去，心中只留下最真實的渴望。","願你每天都比昨天進步一點，明天的你會感謝今天的你。","願你心中有方向，世事再多變，也找得到出路。","願你越感恩越豐盛，好事一件接著一件來。","願你把時間花在真正重要的事上，做得更好、更輕鬆。","願你的創造力自由飛翔，讓平凡走向非凡。","願你開口說出想要的豐盛，並且優雅地收下。","願你的每一個願望都清楚、具體，並且一一兌現。","願你心中的火焰永不熄滅，每天往夢想前進一點點。","願你用夢想重繪現實，讓奇蹟成為日常。","願你把擅長的事做到極致，收穫應得的掌聲。","願你安心發展天賦，所需的一切都剛好來到。","願你找到最適合自己的工具，讓想像力展翅飛翔。","願你做著讓自己歡喜的事，每一天都在累積喜悅。","願你無論何時何地都相信自己，因為你就是答案。","願你放下懷疑，讓堅定的信心為你打開每一扇門。","願你每一次跌倒都學會更好的走法，永遠保有再試一次的勇氣。","願那些讓你心跳加速的衝動，都成為潛能綻放的開始。","願你每天進步 1%，機遇之門一扇一扇為你推開。","願你在任何時局都安定從容，看見別人看不見的機會。","願你在逆境中找到突破，開創屬於自己的未來。","願你給出的價值被人記住，身邊都是真心支持你的人。","願你看見自己獨有的寶藏，不必羨慕任何人。","願你無所畏懼，豐盛超越一切限制來到你身邊。","願你把每一個「做不到」，都變成新的機會。","願你專注當下，發現此時此刻就是奇蹟。","願你相信自己值得、配得，勇敢走向你的應許之地。","願你永遠保有大膽的想像，夢想多大，世界就有多寬。","願你踏實走好每一步，登上你想要的高度。"];
+const TAISUI=[["鼠","馬","兔","羊","雞"],["牛","羊","羊、狗","馬","龍"],["虎","猴","蛇、猴","蛇","豬"],["兔","雞","鼠","龍","馬"],["龍","狗","龍","兔","牛"],["蛇","豬","虎、猴","虎","猴"],["馬","鼠","馬","牛","兔"],["羊","牛","牛、狗","鼠","狗"],["猴","虎","虎、蛇","豬","蛇"],["雞","兔","雞","狗","鼠"],["狗","龍","牛、羊","雞","羊"],["豬","蛇","豬","猴","虎"]];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const M=Object.fromEntries(MANTRAS.map(m=>[m.id,m]));
+const zyBy=Object.fromEntries(ZY.map(z=>[z.n,z]));
+const COLORS=[['紅','#e0503a','紅色'],['橘','#ee8a35','橘色'],['黃','#efc434','黃色'],['綠','#5cb377','綠色'],['天藍','#5fb6e6','天藍色'],['靛藍','#6a78d6','靛藍色'],['紫','#a674d6','紫色'],['白','#f1ead9','白色']];
+const colorOf=c=>{for(const k of ['天藍','靛藍','紅','橘','黃','綠','紫','白'])if(c.chakra_color.includes(k)){const x=COLORS.find(v=>v[0]===k);return{hex:x[1],name:x[2]}}return{hex:'#F2C230',name:''}};
+const isWhite=c=>c.chakra_color.includes('白色');
+const store={get(k,d){try{const v=localStorage.getItem('hope-scan:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hope-scan:'+k,JSON.stringify(v))}catch(e){}}};
+const disp=s=>String(s).replace(/𩕳/g,'寧');
+let sound=store.get('sound','voice');
+let DL=null;
+try{if(window.claude&&typeof claude.use==='function')claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+$$('.mandala').forEach(m=>m.innerHTML=MANDALA);
+$('#brand-m').innerHTML=MANDALA.replace(/^<svg[^>]*>|<\/svg>$/g,'');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 光塵 */
+{const cv=$('#dust'),ctx=cv.getContext('2d');let W=0,H=0,P=[],on=true;const cols=['#F2C230','#F2C230','#F2C230','#e0503a','#ee8a35','#5cb377','#5fb6e6','#6a78d6','#a674d6'];
+ const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);P=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,v:Math.random()*.25+.05,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*.6+.15,ph:Math.random()*6}))};
+ const tick=()=>{if(!on)return;ctx.clearRect(0,0,W,H);for(const p of P){p.y-=p.v;p.ph+=.02;if(p.y<-4){p.y=H+4;p.x=Math.random()*W}ctx.globalAlpha=p.a*(.6+.4*Math.sin(p.ph));ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x+Math.sin(p.ph)*3,p.y,p.r,0,6.3);ctx.fill()}requestAnimationFrame(tick)};
+ const dustRO=new ResizeObserver(size);dustRO.observe(cv);
+ const dustIO=new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!on&&!reduce){on=true;tick()}else if(!v)on=false});dustIO.observe(cv);
+ if(reduce){on=false;size();requestAnimationFrame(()=>{on=true;tick();on=false})}else requestAnimationFrame(tick)}
+/* 卦 */
+const TRI=['111','110','101','100','011','010','001','000'];
+const TRIN=['乾','兌','離','震','巽','坎','艮','坤'],TRIE=['天','澤','火','雷','風','水','山','地'];
+const HN=[[1,10,13,25,44,6,33,12],[43,58,49,17,28,47,31,45],[14,38,30,21,50,64,56,35],[34,54,55,51,32,40,62,16],[9,61,37,42,57,59,53,20],[5,60,63,3,48,29,39,8],[26,41,22,27,18,4,52,23],[11,19,36,24,46,7,15,2]];
+const NAMES='乾 坤 屯 蒙 需 訟 師 比 小畜 履 泰 否 同人 大有 謙 豫 隨 蠱 臨 觀 噬嗑 賁 剝 復 無妄 大畜 頤 大過 坎 離 咸 恆 遯 大壯 晉 明夷 家人 睽 蹇 解 損 益 夬 姤 萃 升 困 井 革 鼎 震 艮 漸 歸妹 豐 旅 巽 兌 渙 節 中孚 小過 既濟 未濟'.split(' ');
+const YAO=['初爻','二爻','三爻','四爻','五爻','上爻'];
+const ROLE={'本卦':'事情的本質','變卦':'可能的發展','互卦':'過程中的變化','錯卦':'反過來看','綜卦':'換到對方的位置看'};
+function hexOf(label,ls){const up=TRI.indexOf(ls.slice(3)),lo=TRI.indexOf(ls.slice(0,3)),n=HN[up][lo];return{label,number:n,name:NAMES[n-1],lines:[...ls].map(Number),up,lo}}
+function calc(ids){const base=TRI[(ids[1]-1)%8]+TRI[(ids[0]-1)%8],mi=(ids[2]-1)%6,opp=[...base].map(x=>x==='1'?'0':'1').join(''),chg=base.slice(0,mi)+opp[mi]+base.slice(mi+1);
+ return{moving:mi+1,hex:[hexOf('本卦',base),hexOf('變卦',chg),hexOf('互卦',base.slice(1,4)+base.slice(2,5)),hexOf('錯卦',opp),hexOf('綜卦',[...base].reverse().join(''))]}}
+const fullName=h=>h.up===h.lo?h.name+'為'+TRIE[h.up]:TRIE[h.up]+TRIE[h.lo]+h.name;
+function hexSvg(lines,mv){let s='<svg viewBox="0 0 96 96" aria-hidden="true">';for(let i=0;i<6;i++){const y=82-i*15,on=mv===i+1,col=on?'#e2553c':'#F2C230';
+ s+=lines[i]?`<rect x="10" y="${y}" width="76" height="9" rx="2" fill="${col}"/>`:`<rect x="10" y="${y}" width="32" height="9" rx="2" fill="${col}"/><rect x="54" y="${y}" width="32" height="9" rx="2" fill="${col}"/>`}return s+'</svg>'}
+
+/* 抽牌 */
+function rint(n){const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);return x%n}
+function drawIds(k){const pool=CARDS.map(c=>c.id),out=[];for(let i=0;i<k;i++)out.push(pool.splice(rint(pool.length),1)[0]);return out}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ===== 模組設定 ===== */
+const F={q:{id:'q',label:'你想問什麼？',type:'textarea',ph:'例如：明年要不要換工作？我和孩子的關係卡在哪裡？',hint:'可以不寫，放在心裡就好。寫下的內容只留在這台裝置的瀏覽器裡，不會上傳。'}};
+const YEARS=[2027,2026];
+const HALLS={
+ daily:{g:'shanmen',name:'基本盤',mode:'B',n:1,mantra:'08',desc:'一天一張，作為今天的覺察提醒。同一天再進來，看到的是同一張。'},
+ heart:{g:'shanmen',name:'狀態課題',mode:'A',n:1,mantra:'02',fields:[F.q],desc:'把心裡的課題說清楚，翻一張牌，看見自己的狀態與課題。'},
+ quick:{g:'shanmen',name:'快速翻牌',mode:'A',n:1,mantra:'09',desc:'心裡默想一件事，一念即翻。'},
+ divine:{g:'bugua',name:'問事',mode:'F',n:3,mantra:'01',fields:[F.q],pos:['過去','現在','可能發展'],desc:'翻三張牌，依牌號起卦：本卦、變卦，再看互卦、錯卦、綜卦。'},
+ future:{g:'bugua',name:'問前程',mode:'E',n:2,mantra:'05',fields:[F.q],pos:['現況','可能發展'],desc:'翻兩張牌：第一張是現況，第二張是可能的發展。'},
+ bless:{g:'qifu',kind:'bless',name:'祈福卡',mode:'C',n:1,mantra:'13',desc:'為一個人祈福：翻一張牌，化成一段祝福，做成卡片用 LINE 傳給對方。',
+  fields:[{id:'to',label:'想祝福誰？',type:'text',req:1,ph:'例如：媽媽、小美、我自己'},{id:'from',label:'署名',type:'text',ph:'可以不寫'}]},
+ fu:{g:'fu',kind:'fu',name:'轉運符',mode:'A',n:1,mantra:'06',desc:'寫下一個具體的願望和第一步，翻一張牌作為符膽，做成手機桌布天天看。',
+  fields:[{id:'wish',label:'我的願望',type:'textarea',req:1,ph:'越具體越好：要什麼、多少、什麼時候。',hint:'宇宙不回應「差不多」，只兌現「精確」。'},{id:'step',label:'第一步行動',type:'text',req:1,ph:'例如：這週五前寄出三份履歷'},{id:'due',label:'完成日期',type:'date'}]},
+ calm:{g:'calm',kind:'calm',name:'靜心問靈',mode:'D',n:1,mantra:'04',fields:[F.q,{id:'mins',label:'靜心時間',type:'select',opts:[['1','1 分鐘'],['3','3 分鐘']]}],desc:'先跟著呼吸靜下來，再翻一張牌，讓牌卡引出你內心的聲音。'},
+ closing:{g:'calm',kind:'closing',name:'收心',n:0,mantra:'10',desc:'結束一天或一堂課：寫下人生的一句話，收進心裡，存成圖片。',
+  fields:[{id:'line',label:'人生的一句話',type:'textarea',req:1,ph:'用一句話寫下：我要成為什麼樣的人。'}]},
+ taisui:{g:'lamp',kind:'taisui',name:'人生安太歲',mode:'A',n:1,mantra:'03',desc:'查流年與生肖的值、沖、刑、害、破，點一盞光明燈，翻一張護身牌。',
+  fields:[{id:'year',label:'流年',type:'select',opts:YEARS.map(y=>[y,y+' '+gz(y)+'年'])},{id:'zod',label:'生肖',type:'select',req:1,opts:[['','請選擇']].concat('鼠牛虎兔龍蛇馬羊猴雞狗豬'.split('').map(z=>[z,z]))},{id:'by',label:'不確定生肖？輸入出生年',type:'text',ph:'例如 1985',hint:'民俗生肖以農曆初一換年。1、2 月出生的人，請以你熟悉的生肖為準。'},{id:'who',label:'為誰點燈',type:'text',ph:'可以不寫'}]},
+ liunian:{g:'lamp',kind:'liunian',name:'流年籤',n:9,mantra:'12',pos:['健康','家庭','財富','事業','定位層','第一季','第二季','第三季','第四季'],desc:'翻九張牌：五域各一張看整體，一季一張看全年。',
+  fields:[{id:'year',label:'流年',type:'select',opts:YEARS.map(y=>[y,y+' '+gz(y)+'年'])},F.q]},
+ wealth:{g:'lamp',kind:'single',dom:'財富',name:'財富流年',mode:'A',n:1,mantra:'07',desc:'只看一域：這一年的財富，翻一張牌。',fields:[{id:'year',label:'流年',type:'select',opts:YEARS.map(y=>[y,y+' '+gz(y)+'年'])}]},
+ health:{g:'lamp',kind:'single',dom:'健康',name:'健康流年',mode:'A',n:1,mantra:'04',desc:'只看一域：這一年的健康，翻一張牌。',fields:[{id:'year',label:'流年',type:'select',opts:YEARS.map(y=>[y,y+' '+gz(y)+'年'])}]},
+ vow:{g:'vow',kind:'vow',name:'還願卡',n:0,mantra:'11',desc:'回來說說：願望怎麼實現了，或走到哪裡了。做成還願卡，貼到工作坊群組。',
+  fields:[{id:'ref',label:'連結一次過去的翻牌',type:'select',opts:[]},{id:'st',label:'現在的狀態',type:'select',opts:[['已實現','已實現'],['進行中','進行中'],['有了新的領悟','有了新的領悟']]},{id:'story',label:'發生了什麼？',type:'textarea',req:1,ph:'寫下這段時間的改變、做了什麼、看見了什麼。'},{id:'sign',label:'署名',type:'text',ph:'可以不寫'}]}
+};
+const GROUPS=[['shanmen','今日運勢','人人可進，一張牌就是今天的提醒',['daily','heart','quick']],['bugua','有問必答','帶著問題來：翻出的牌號起卦，周易原文為證',['divine','future']],['qifu','祈福台','把祝福送給在乎的人．普賢菩薩心咒',['bless']],['fu','符堂','把願望寫成符，天天看見．彌勒佛誓願陀羅尼心咒',['fu']],['calm','靜心堂','先安住，再聆聽內心',['calm','closing']],['lamp','光明燈區','流年與安太歲．2027 春節前後使用',['taisui','liunian','wealth','health']],['vow','還願壁','四週後回來，說說發生了什麼',['vow']]];
+const MODE={A:'狀態與課題',B:'每日覺察',C:'種下祝福的種子',D:'與靈魂對話',E:'預測現況與未來',F:'占卜問事'};
+const gOf=k=>GROUPS.find(g=>g[0]===HALLS[k].g)[1];
+function gz(y){return '甲乙丙丁戊己庚辛壬癸'[(y-4)%10]+'子丑寅卯辰巳午未申酉戌亥'[(y-4)%12]+'鼠牛虎兔龍蛇馬羊猴雞狗豬'[(y-4)%12]}
+const ZOD='鼠牛虎兔龍蛇馬羊猴雞狗豬';
+const RELN=['值太歲','沖太歲','刑太歲','害太歲','破太歲'];
+const RELD={'值太歲':'出生年地支與流年相同，俗稱本命年。','沖太歲':'兩地支相隔六位，也稱六沖、對沖。','刑太歲':'構成地支相刑（雙向查法）。','害太歲':'兩地支構成六害之一。','破太歲':'兩地支構成六破之一。'};
+function taisui(year,z){const row=TAISUI[(year-4)%12];return RELN.filter((r,i)=>row[i].split('、').includes(z))}
+
+
+/* ===== 結緣開通 ===== */
+const CFG=Object.assign({MODE:'open',SITE_URL:'',ORG:'希望學院',CONTACT:'',MENTOR_LINE:'',CONSENT_VERSION:'2026-11-v1',
+ HEARD:['量子思維工作坊','希望學院課程','朋友推薦','LINE 群組','Facebook','YouTube','其他'],
+ TIER:{daily:'free',quick:'free',heart:'member',divine:'member',future:'member',bless:'member',fu:'member',calm:'member',closing:'member',vow:'member',taisui:'plus',liunian:'plus',wealth:'plus',health:'plus'}},window.SCANNER_CONFIG||{});
+const GATED=CFG.MODE==='live'||CFG.MODE==='demo';
+let auth=store.get('auth',null);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let demoDB=null;
+function demoStore(){if(!demoDB){let d=store.get('demo-db',null);if(!d){d={codes:[],users:[],devices:[],logs:[],settings:{}};const s=HopeMemStore(d);
+  HopeCore.createCodes(s,{custom:'HOPE-DEMO-2027',kind:'團體',cap:9999,tier:'註冊',source:'示範'},Date.now(),Math.random);
+  HopeCore.createCodes(s,{custom:'HOPE-PLUS-2027',kind:'團體',cap:9999,tier:'進階',source:'示範'},Date.now(),Math.random)}
+ demoDB=HopeMemStore(d,x=>store.set('demo-db',x));store.set('demo-db',d)}return demoDB}
+async function api(action,p){const req=Object.assign({action,ua:navigator.userAgent.slice(0,120)},p||{});
+ if(CFG.MODE==='demo'){await sleep(350);return HopeCore.handle(demoStore(),req,Date.now(),Math.random)}
+ try{const r=await fetch('/api/scanner',{method:'POST',body:JSON.stringify(req),redirect:'follow'});return await r.json()}catch(e){return{ok:false,code:'NET',message:'連線失敗，請確認網路後再試一次。'}}}
+const TIERNAME={free:'免費',member:'結緣',plus:'進階'};
+function myTier(){if(!GATED)return'plus';if(!auth||!auth.me)return'free';const t=auth.me.tier;return t==='進階'?'plus':t==='註冊'?'member':'expired'}
+function need(k){return GATED?(CFG.TIER[k]||'free'):'free'}
+function can(k){const n=need(k),t=myTier();if(n==='free')return true;if(t==='plus')return true;return t==='member'&&n==='member'}
+function setAuth(a){auth=a;store.set('auth',a);paintMe();paintLocks()}
+function paintMe(){const b=$('#me-btn');if(!GATED){b.hidden=true;return}b.hidden=false;
+ if(auth&&auth.me){const t=auth.me.tier;b.textContent=auth.me.name+'．'+(t==='已到期'?'已到期':t==='進階'?'進階':'已結緣');b.classList.add('on')}else{b.textContent='結緣開通';b.classList.remove('on')}}
+function paintLocks(){$$('.gate[data-hall]').forEach(g=>{const k=g.dataset.hall;let l=g.querySelector('.lock');if(can(k)){if(l)l.remove();return}
+ if(!l){l=document.createElement('span');l.className='lock';g.appendChild(l)}l.textContent=need(k)==='plus'?'進階開通':'結緣開通'})}
+const fmtD=ms=>{const d=new Date(ms);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+function privacyHtml(){const O=esc(CFG.ORG),C=CFG.CONTACT?esc(CFG.CONTACT):O+'客服';
+ return `<div class="privacy"><b>個人資料蒐集告知事項</b><span class="ver">版本 ${esc(CFG.CONSENT_VERSION)}</span><ol>
+ <li><b>蒐集目的</b>：${O}為提供「人生掃描儀」服務、會員管理、推薦獎勵、課程與活動通知，以及統計分析，蒐集你的個人資料。</li>
+ <li><b>蒐集類別與使用範圍</b>：姓名或暱稱、手機、LINE ID、Email、出生年、得知管道，以及你使用各模組的時間紀錄。資料僅供${O}內部使用，不出售、不提供給第三方，存放於${O}使用的 Supabase 雲端資料庫。你在網頁上寫下的問題、願望與祝福內容，只存在你自己的裝置，不會上傳。</li>
+ <li><b>保存期間</b>：自結緣之日起，至你要求刪除或${O}停止提供本服務為止。</li>
+ <li><b>你的權利</b>：你可以隨時查詢、閱覽、複製、補充或更正、要求停止蒐集處理利用，或要求刪除你的個人資料，聯絡方式：${C}。不提供必填資料將無法結緣開通，但仍可使用免費的今日運勢。</li></ol></div>`}
+let joinTarget=null;
+function fld(id,label,type,req,ph,extra){return `<div class="fld"><label for="${id}">${label}${req?'<span class="req">必填</span>':''}</label>${type==='select'?`<select class="tx" id="${id}">${extra}</select>`:`<input class="tx" id="${id}" type="${type}" ${type==='tel'?'inputmode="tel"':''} autocomplete="${{'j-name':'name','j-phone':'tel','j-email':'email'}[id]||'off'}" placeholder="${esc(ph||'')}">`}</div>`}
+function openJoin(k,tab){joinTarget=k||null;const v=$('#join');const h=k?HALLS[k]:null;
+ v.innerHTML=`<div class="formbox"><div style="color:var(--dim);letter-spacing:.2em">結緣開通</div><h2>以結緣碼開通人生掃描儀</h2>
+ <p style="margin:0">${h?`「${h.name}」需要結緣開通才能使用。`:''}輸入你拿到的結緣碼，留下基本資料，就能開通今日運勢以外的所有模組。</p>
+ ${CFG.MODE==='demo'?'<p class="demo">示範模式：可用 HOPE-DEMO-2027（一般結緣）或 HOPE-PLUS-2027（進階）試用，資料只存在這台裝置。</p>':''}
+ <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="reg">我有結緣碼</button><button type="button" role="tab" data-tab="login">我已結緣，在這台裝置登入</button></div>
+ <form id="j-reg" novalidate>${fld('j-code','結緣碼',1,1,'例如 HOPE-7K3M-Q9XA')}${fld('j-name','姓名或暱稱','text',1,'')}${fld('j-phone','手機','tel',1,'0912345678')}
+  <div class="two">${fld('j-line','LINE ID','text',0,'選填')}${fld('j-email','Email','email',0,'選填')}</div>
+  <div class="two">${fld('j-birth','出生年','text',0,'例如 1985，安太歲用得到')}${fld('j-heard','從哪裡知道人生掃描儀','select',0,'','<option value="">請選擇</option>'+CFG.HEARD.map(x=>`<option>${esc(x)}</option>`).join(''))}</div>
+  ${privacyHtml()}<label class="agree"><input type="checkbox" id="j-ok"> 我已閱讀並同意上述個人資料告知事項</label>
+  <p class="err" id="j-err" hidden></p><button class="go" type="submit">結緣開通</button></form>
+ <form id="j-login" novalidate hidden>${fld('j-lcode','當初結緣時用的結緣碼',1,1,'')}${fld('j-lphone','手機','tel',1,'0912345678')}<p class="hint">每個人最多可以在 2 台裝置使用。</p><p class="err" id="j-lerr" hidden></p><button class="go" type="submit">登入</button></form></div>`;
+ $('#j-code').type='text';$('#j-lcode').type='text';
+ const tabs=t=>{$$('#join [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#j-reg').hidden=t!=='reg';$('#j-login').hidden=t!=='login'};tabs(tab||'reg');
+ $$('#join [data-tab]').forEach(b=>b.addEventListener('click',()=>tabs(b.dataset.tab)));
+ $('#j-code').addEventListener('blur',e=>{const c=HopeCore.normCode(e.target.value);e.target.value=c;const er=$('#j-err');if(HopeCore.looksRandom(c)&&!HopeCore.checksumOk(c)){er.textContent='這組結緣碼好像打錯了一個字，請再核對一次。';er.hidden=false}else er.hidden=true});
+ $('#j-reg').addEventListener('submit',async e=>{e.preventDefault();const er=$('#j-err'),btn=e.target.querySelector('.go');er.hidden=true;
+  if(!$('#j-ok').checked){er.textContent='請先閱讀並勾選同意個人資料告知事項。';er.hidden=false;return}
+  btn.disabled=true;btn.textContent='結緣中…';
+  const r=await api('register',{code:$('#j-code').value,consent:CFG.CONSENT_VERSION,profile:{name:$('#j-name').value,phone:$('#j-phone').value,line:$('#j-line').value,email:$('#j-email').value,birth:$('#j-birth').value,heard:$('#j-heard').value}});
+  btn.disabled=false;btn.textContent='結緣開通';if(!r.ok){er.textContent=r.message;er.hidden=false;return}
+  setAuth({token:r.token,me:r.me});joined(true)});
+ $('#j-login').addEventListener('submit',async e=>{e.preventDefault();const er=$('#j-lerr'),btn=e.target.querySelector('.go');er.hidden=true;btn.disabled=true;btn.textContent='登入中…';
+  const r=await api('login',{code:$('#j-lcode').value,phone:$('#j-lphone').value});btn.disabled=false;btn.textContent='登入';
+  if(!r.ok){er.textContent=r.message;er.hidden=false;return}setAuth({token:r.token,me:r.me});joined(false)});
+ location.hash='join';show('join')}
+function joined(isNew){const k=joinTarget;
+ const au=$('#au');try{au.src='/scanner/audio/'+M['00'].file;const p=au.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+ modal(`<div class="joined"><div class="stage" style="width:min(60vw,240px);margin:0 auto"><div class="mandala">${MANDALA}</div><div class="core-orb"></div></div><h2>${isNew?'結緣成功':'歡迎回來'}</h2><p>${esc(auth.me.name)}，${myTier()==='plus'?'所有模組都已為你開啟。':'今日運勢以外的模組都已為你開啟。'}</p>
+ ${isNew?'<p class="hint">你也拿到了 3 組推薦碼，可以送給朋友結緣。</p>':''}<div class="btns" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${k&&can(k)?`<button class="sbtn primary" data-close data-hall="${k}">開始「${esc(HALLS[k].name)}」</button>`:''}<button class="sbtn" data-close id="go-me">看我的結緣</button></div></div>`);
+ const gm=$('#go-me');if(gm)gm.addEventListener('click',()=>openMe());if(!k||!can(k))location.hash='home'}
+function openMe(msg){if(!auth||!auth.me){openJoin();return}const me=auth.me,t=me.tier;
+ const exp=me.exp?fmtD(me.exp):'永久',pl=me.plusExp===-1?'尚未開通':me.plusExp?'至 '+fmtD(me.plusExp):'永久';
+ const used=me.refs.filter(r=>r.used).length;
+ $('#me').innerHTML=`<div class="formbox"><div style="color:var(--dim);letter-spacing:.2em">我的結緣</div><h2>${esc(me.name)}</h2>
+ ${msg?`<p class="note">${msg}</p>`:''}
+ <dl class="kv"><dt>目前層級</dt><dd>${t==='已到期'?'<span style="color:var(--red)">已到期</span>':t}</dd><dt>結緣有效期</dt><dd>${exp}</dd><dt>進階（光明燈區）</dt><dd>${t==='進階'?pl:'尚未開通'}</dd></dl>
+ <div class="sec" style="margin-top:22px"><h3>我的推薦碼</h3><p>把推薦碼送給朋友，每組可讓一位新朋友結緣。已推薦 <b style="color:var(--gold)">${me.refCount}</b> 位，滿 ${me.refNeed} 位就開通${me.rewardTier}${me.rewardDays>0?me.rewardDays+" 天":"（永久）"}。</p>
+ <div class="meter"><i style="width:${Math.min(100,me.refCount/me.refNeed*100)}%"></i></div>
+ <ul class="refs">${me.refs.map(r=>`<li class="${r.used?'used':''}"><code>${esc(r.code)}</code><span>${r.used?'已結緣':'可送出'}</span></li>`).join('')}</ul>
+ <p><button class="sbtn primary" id="cp-inv"${me.refs.every(r=>r.used)?' disabled':''}>複製邀請文字</button></p></div>
+ <div class="sec"><h3>兌換結緣碼</h3><p>拿到進階碼或續約碼，在這裡輸入。</p><form id="rd" class="row-in" novalidate><input class="tx" id="rd-code" placeholder="輸入結緣碼"><button class="sbtn" type="submit">兌換</button></form><p class="err" id="rd-err" hidden></p></div>
+ <div class="sec"><button class="ghost" id="lo">在這台裝置登出</button></div></div>`;
+ $('#cp-inv').addEventListener('click',()=>{const c=me.refs.filter(r=>!r.used).map(r=>r.code);copy(`我最近在用希望學院的「人生掃描儀」，聽三遍真言、親手翻一張牌，看見此刻的自己。送你一組結緣碼：${c[0]}\n${CFG.SITE_URL?'到 '+CFG.SITE_URL+' 輸入就能開通。':'在人生掃描儀網頁輸入就能開通。'}`,'邀請文字已複製')});
+ $('#rd').addEventListener('submit',async e=>{e.preventDefault();const er=$('#rd-err');er.hidden=true;const r=await api('redeem',{token:auth.token,code:$('#rd-code').value});
+  if(!r.ok){er.textContent=r.message;er.hidden=false;if(r.code==='BAD_TOKEN'||r.code==='USER_DISABLED')setAuth(null);return}setAuth({token:auth.token,me:r.me});openMe('兌換成功。');toast('兌換成功')});
+ let arm=false;$('#lo').addEventListener('click',async e=>{if(!arm){arm=true;e.target.textContent='確定登出？再按一次';setTimeout(()=>{arm=false;if(e.target.isConnected)e.target.textContent='在這台裝置登出'},4000);return}
+  await api('logout',{token:auth.token});setAuth(null);location.hash='home';show('home');toast('已登出')});
+ location.hash='me';show('me')}
+function gateBlocked(k){if(can(k))return false;const t=myTier();
+ if(t==='free')openJoin(k);else if(t==='expired')openMe('你的結緣已到期，輸入續約結緣碼就能繼續使用。');
+ else openMe(`「${esc(HALLS[k].name)}」屬於進階模組。推薦 ${auth.me.refNeed} 位朋友結緣，或向學院索取進階結緣碼，就能開通。`);
+ return true}
+async function refreshMe(){if(!GATED||!auth||!auth.token)return;const r=await api('verify',{token:auth.token});
+ if(r.ok)setAuth({token:auth.token,me:r.me});else if(r.code==='BAD_TOKEN'||r.code==='USER_DISABLED'){setAuth(null);toast(r.message)}}
+function logUse(rec){if(GATED&&auth&&auth.token)api('log',{token:auth.token,module:rec.hall,ev:'result'})}
+function inviteCode(){if(!GATED||!auth||!auth.me)return null;const r=auth.me.refs.find(x=>!x.used);return r?r.code:null}
+$('#me-btn').addEventListener('click',()=>auth&&auth.me?openMe():openJoin());
+$('#privacy-btn').addEventListener('click',()=>modal(privacyHtml()+'<p><button class="sbtn" data-close>關閉</button></p>'));
+if(CFG.MENTOR_LINE&&/^https:\/\//.test(CFG.MENTOR_LINE))$('#mentor').innerHTML=`希望學院輔導長：<a href="${esc(CFG.MENTOR_LINE)}">LINE 聯絡</a>`;
+
+/* ===== 首頁 ===== */
+const gate=k=>{const h=HALLS[k],m=M[h.mantra];return `<button class="gate" data-hall="${k}"><span class="cnt" aria-label="${h.n}張">${'<i></i>'.repeat(Math.min(h.n,5))}${h.n>5?'<b style="color:var(--gold);font-size:13px">×'+h.n+'</b>':''}</span><span class="name">${h.name}</span><span class="desc">${h.desc}</span><span class="mtr">真言：${m.name}</span></button>`};
+const ROWS=[['shanmen'],['bugua'],['qifu','fu'],['calm'],['lamp'],['vow']];
+const gHead=g=>`<div class="hall-h"><h2>${g[1]}</h2><p>${g[2]}</p></div>`;
+$('#halls').innerHTML=ROWS.map((row,i)=>{const gs=row.map(id=>GROUPS.find(g=>g[0]===id));const bg=i%2?' style="background:linear-gradient(180deg,transparent,rgba(30,22,44,.35) 30%,rgba(30,22,44,.35) 70%,transparent)"':'';
+ if(gs.length>1)return `<section class="band"${bg}><div class="wrap duo">${gs.map(g=>`<div id="${g[0]}">${gHead(g)}<div class="gates">${g[3].map(gate).join('')}</div></div>`).join('')}</div></section>`;
+ const g=gs[0];return `<section class="band" id="${g[0]}"${bg}><div class="wrap">${gHead(g)}<div class="gates${g[3].length===1?' solo':''}">${g[3].map(gate).join('')}</div></div></section>`}).join('');
+function hud(){const d=new Date();$('#h-date').textContent=`${d.getMonth()+1} 月 ${d.getDate()} 日`;const dd=store.get('daily',null);$('#h-daily').textContent=dd&&dd.date===today()&&dd.rec?'已翻：'+byId[dd.rec.ids[0]].title:'尚未翻牌';$('#h-book').textContent=store.get('book',[]).length+' 次'}
+const ANCH=GROUPS.map(g=>g[0]);
+function show(v){['home','form','result','book','join','me'].forEach(x=>$('#v-'+x).hidden=x!==v);if(v==='home')hud();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);if(h==='book'){renderBook();show('book')}else if(h==='join'&&GATED){if(!$('#v-join').hidden)return;if(!$('#join').innerHTML)openJoin();else show('join')}else if(h==='me'&&GATED){if(!$('#v-me').hidden)return;openMe()}else if(ANCH.includes(h)){show('home');requestAnimationFrame(()=>document.getElementById(h).scrollIntoView())}else if(h!=='scan'){show('home')}}
+addEventListener('hashchange',route);
+$$('[data-home]').forEach(b=>b.addEventListener('click',()=>{location.hash='home';show('home')}));
+const SND={voice:'院長誦念',bell:'鐘聲版',silent:'靜音'};
+function paintSound(){$$('[data-sound]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sound===sound));$('#f-snd').textContent='目前聲音：'+SND[sound]+'（右上角可切換）。送出後會先聽三遍真言。'}
+$$('[data-sound]').forEach(b=>b.addEventListener('click',()=>{sound=b.dataset.sound;store.set('sound',sound);paintSound()}));
+paintSound();
+
+/* ===== 表單 ===== */
+let curHall=null;
+function fieldHtml(f){const req=f.req?'<span class="req">必填</span>':'';const id='fx-'+f.id;let inp;
+ if(f.type==='textarea')inp=`<textarea id="${id}" maxlength="300" placeholder="${esc(f.ph||'')}"></textarea>`;
+ else if(f.type==='select')inp=`<select class="tx" id="${id}">${f.opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`;
+ else inp=`<input class="tx" id="${id}" type="${f.type==='date'?'date':'text'}" maxlength="60" placeholder="${esc(f.ph||'')}">`;
+ return `<div class="fld"><label for="${id}">${f.label}${req}</label>${inp}${f.hint?`<p class="hint">${f.hint}</p>`:''}</div>`}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-hall]');if(!g)return;const k=g.dataset.hall,h=HALLS[k];curHall=k;
+ if(gateBlocked(k))return;
+ if(k==='daily'){const d=store.get('daily',null);if(d&&d.date===today()&&d.rec){openResult(d.rec,true);return}}
+ if(!h.fields){ritual(k,{});return}
+ const m=M[h.mantra];$('#f-hall').textContent=gOf(k);$('#f-name').textContent=h.name;$('#f-desc').textContent=h.desc;
+ $('#f-mn').textContent=m.name+'．'+m.purpose;$('#f-mz').textContent=disp(m.zh);$('#f-mr').textContent=m.roman;
+ $('#f-fields').innerHTML=h.fields.map(fieldHtml).join('')+'<p class="err" id="f-err" hidden></p>';
+ if(k==='vow'){const book=store.get('book',[]).filter(r=>r.ids&&r.ids.length);$('#fx-ref').innerHTML='<option value="">不連結</option>'+book.map(r=>{const d=new Date(r.ts);return `<option value="${r.id}">${d.getMonth()+1}/${d.getDate()} ${esc(HALLS[r.hall].name)}：${esc(r.ids.map(i=>byId[i].title).join('．'))}</option>`}).join('')}
+ if(k==='taisui'){const by=$('#fx-by');by.addEventListener('input',()=>{const y=parseInt(by.value,10);if(y>1900&&y<2100)$('#fx-zod').value=ZOD[(y-4)%12]})}
+ $('#au').preload='auto';location.hash='scan';show('form');const first=$('#f-fields input,#f-fields textarea');if(first)setTimeout(()=>first.focus(),50)});
+$('#f').addEventListener('submit',e=>{e.preventDefault();const h=HALLS[curHall],data={};
+ for(const f of h.fields){const v=($('#fx-'+f.id).value||'').trim();if(f.req&&!v){const er=$('#f-err');er.textContent='請先填寫「'+f.label.replace(/？$/,'')+'」';er.hidden=false;$('#fx-'+f.id).focus();return}if(v)data[f.id]=v}
+ ritual(curHall,data)});
+
+/* ===== 儀式：三遍真言 ===== */
+let finishRite=null,riteTimers=[],raf=0;
+const setProg=p=>$('#prog').setAttribute('stroke-dasharray',`${Math.max(0,Math.min(100,p*100)).toFixed(2)} 100`);
+const stage=s=>['r-chant','r-breath','r-lamp','r-pick'].forEach(x=>$('#'+x).hidden=x!==s);
+function closeRite(){$('#rite').hidden=true;document.body.style.overflow=''}
+function ritual(k,data){
+ const h=HALLS[k],m=M[h.mantra],au=$('#au');
+ $('#r-mn').textContent=m.name;$('#r-mz').textContent=disp(m.zh);$('#r-mr').textContent=m.roman;
+ stage('r-chant');$('#rite').hidden=false;document.body.style.overflow='hidden';setProg(0);
+ const pass=i=>$$('#passes span').forEach((s,j)=>s.classList.toggle('on',j<i));pass(1);
+ let done=false;
+ const finish=()=>{if(done)return;done=true;au.pause();au.ontimeupdate=au.onended=au.onerror=null;riteTimers.forEach(clearTimeout);riteTimers=[];cancelAnimationFrame(raf);pass(3);setProg(1);setTimeout(()=>after(k,data),reduce?100:500)};
+ finishRite=finish;
+ const silent=()=>{$('#r-st').textContent='靜默：吸氣、吐氣，在心中默念三遍';const t0=performance.now();const step=()=>{const p=(performance.now()-t0)/15000;setProg(p);pass(1+Math.min(2,Math.floor(p*3)));if(p>=1)finish();else raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+ if(sound==='silent'){silent();return}
+ const src=sound==='bell'?M['00']:m;
+ $('#r-st').textContent=sound==='bell'?'鐘聲三響，請在心中默念三遍':'院長誦念中，請跟著默念三遍';
+ au.src='/scanner/audio/'+src.file;
+ au.ontimeupdate=()=>{const t=au.currentTime;pass(1+src.repeat_marks.filter(x=>t>=x).length);if(au.duration)setProg(t/au.duration)};
+ au.onended=()=>riteTimers.push(setTimeout(finish,400));
+ au.onerror=()=>{if(!done){au.onerror=null;silent()}};
+ try{const p=au.play();if(p&&p.catch)p.catch(()=>{if(!done)silent()})}catch(err){silent()}
+}
+$('#r-skip').addEventListener('click',()=>finishRite&&finishRite());
+function newRec(k,data){const h=HALLS[k];return{id:Date.now(),hall:k,mode:h.mode||null,ids:drawIds(h.n),question:data.q||null,focus:null,ts:new Date().toISOString(),data}}
+function save(rec){logUse(rec);const book=store.get('book',[]);book.unshift(rec);store.set('book',book.slice(0,50));if(rec.hall==='daily')store.set('daily',{date:today(),rec})}
+function after(k,data){const h=HALLS[k];
+ if(!h.n){const rec=newRec(k,data);save(rec);closeRite();openResult(rec,false);return}
+ if(h.kind==='calm'){breath(k,data);return}
+ if(h.kind==='taisui'){lamp(k,data);return}
+ pick(k,data)}
+
+/* 靜心呼吸 */
+let brStop=null;
+function breath(k,data){stage('r-breath');const total=(+data.mins||1)*60000,t0=performance.now(),st=$('#r-breath .stage');let on=true,last='';
+ const end=()=>{if(!on)return;on=false;st.classList.remove('in','out');pick(k,data)};brStop=end;
+ const tick=()=>{if(!on)return;const el=performance.now()-t0,ph=(el%10000)<4000?'in':'out';if(ph!==last){last=ph;st.classList.remove('in','out');st.classList.add(ph);$('#br-t').textContent=ph==='in'?'吸氣':'吐氣'}
+  const left=Math.max(0,Math.ceil((total-el)/1000));$('#br-s').textContent=`吸氣四秒，吐氣六秒．還有 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;if(el>=total)end();else requestAnimationFrame(tick)};tick()}
+$('#br-skip').addEventListener('click',()=>brStop&&brStop());
+
+/* 點燈 */
+function lamp(k,data){stage('r-lamp');const lp=$('#lamp');lp.classList.remove('lit');$('#lp-go').hidden=false;
+ const y=+data.year,rel=taisui(y,data.zod);$('#lp-s').textContent=`${y} ${gz(y)}年．生肖${data.zod}：${rel.length?rel.join('、'):'今年沒有沖犯'}`;
+ const go=()=>{if(lp.classList.contains('lit'))return;lp.classList.add('lit');$('#lp-go').hidden=true;$('#lp-h').textContent='光明燈已點亮';setTimeout(()=>pick(k,data),reduce?200:1800)};
+ lp.onclick=go;$('#lp-go').onclick=go}
+
+/* 翻牌 */
+let pk=null;
+function pick(k,data){
+ const h=HALLS[k],FAN=Math.max(9,h.n+6),pos=h.pos||(h.kind==='single'?[h.dom]:h.kind==='taisui'?['護身牌']:null);pk={k,rec:newRec(k,data),got:0,pos};
+ stage('r-pick');$('#pk-go').hidden=true;$('#pk-auto').hidden=false;$('#picked').innerHTML='';
+ $('#pk-h').textContent=h.n>1?`憑直覺，翻開 ${h.n} 張牌`:'憑直覺，翻開一張牌';
+ $('#pk-st').textContent=h.n>1?`依序翻開：${pos.join('、')}`:'牌已洗好，選一張最吸引你的';
+ const fan=$('#fan');fan.style.setProperty('--k',FAN-1);fan.classList.toggle('many',h.n>5);
+ fan.innerHTML=Array.from({length:FAN},(_,i)=>{const o=i-(FAN-1)/2;return `<button class="pc" style="--i:${o};--y:${(o*o*2.2*(9/FAN)).toFixed(1)}" data-pc="${i}" aria-label="第${i+1}張覆蓋的牌"><span class="back-face"></span></button>`}).join('');
+ $('#picked').classList.toggle('many',h.n>5);
+}
+function flipOne(btn){if(!pk||pk.got>=pk.rec.ids.length||btn.classList.contains('gone'))return;btn.classList.add('gone');
+ const id=pk.rec.ids[pk.got],c=byId[id],col=colorOf(c),pos=(pk.pos||[])[pk.got];pk.got++;
+ const el=document.createElement('div');el.className='bigc';el.style.setProperty('--c',col.hex);
+ el.innerHTML=`<div class="in"><div class="b"></div><div class="f">${pos?`<span class="pos">${pos}</span>`:''}<span class="n">${c.id}</span><span class="t">${esc(c.title)}</span><span class="p">${esc(c.phrase).replace(/\n/g,'<br>')}</span></div></div>`;
+ $('#picked').appendChild(el);
+ if(pk.got===pk.rec.ids.length){$('#pk-auto').hidden=true;$('#pk-st').textContent='牌已翻開';save(pk.rec);setTimeout(()=>{$('#pk-go').hidden=false;$('#pk-go').focus()},reduce?0:900)}
+}
+$('#fan').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b)flipOne(b)});
+$('#pk-auto').addEventListener('click',()=>{const left=$$('#fan .pc:not(.gone)');const n=pk.rec.ids.length-pk.got;for(let i=0;i<n;i++){const b=left.splice(rint(left.length),1)[0];setTimeout(()=>flipOne(b),i*380)}});
+$('#pk-go').addEventListener('click',()=>{closeRite();openResult(pk.rec,false)});
+
+/* ===== 結果 ===== */
+let cur=null;
+function openResult(rec,again){cur=rec;renderResult(again);location.hash='scan';show('result')}
+const posOf=(rec,i)=>{const h=HALLS[rec.hall];return (h.pos||(h.kind==='single'?[h.dom]:h.kind==='taisui'?['護身牌']:[]))[i]};
+function cardHtml(c,i){const col=colorOf(c),pos=posOf(cur,i);
+ return `<article class="card${cur.focus===c.id?' focus':''}" style="--c:${col.hex}">
+ <div class="top"><span class="num">${c.id}</span><span class="chk">${esc(c.chakra_color)}</span>${pos?`<span class="pos">${pos}</span>`:''}</div>
+ <h3>${esc(c.title)}</h3><p class="ph">${esc(c.phrase).replace(/\n/g,'<br>')}</p><p class="tx">${esc(c.text)}</p>
+ ${isWhite(c)&&cur.mode==='F'?'<p class="white">白牌：本次優先留意的象徵</p>':''}
+ <dl><dt>五域</dt><dd>${c.domain}</dd><dt>練習</dt><dd>${PRACTICE[c.practice]}</dd><dt>今日配戴</dt><dd>${col.name}飾品</dd></dl>
+ <p class="act"><b style="color:var(--gold)">行動</b>　${esc(c.action)}</p>${c.warn?`<p class="warn">${esc(c.warn)}</p>`:''}
+ <div class="btns"><button class="sbtn" data-save="${c.id}">存成圖片</button>${HALLS[cur.hall].kind==='liunian'?'':`<button class="sbtn" data-focus="${c.id}">${cur.focus===c.id?'已標記深入':'想深入這張'}</button>`}</div></article>`}
+function hexHtml(h,mv){const z=zyBy[h.number];let yao='';
+ if(h.label==='本卦')yao=`<div class="yao">動爻在${YAO[mv-1]}：${esc(z.lines[mv-1])}</div>`;
+ if(h.label==='變卦')yao=`<div class="yao" style="border-color:var(--gold2)">由本卦${YAO[mv-1]}變出。</div>`;
+ return `<div class="hex">${hexSvg(h.lines,h.label==='本卦'?mv:0)}<div class="lb">${h.label}．${ROLE[h.label]}</div><div class="nm">${h.name}<small>${fullName(h)}．第${h.number}卦</small></div><div class="jd">${esc(z.judgment)}</div><div class="vb">白話：${HEXV[h.number-1]}</div>${yao}</div>`}
+const READ={A:'這張牌映照你此刻的狀態。讀關鍵一句話時問自己：它說中了我的哪一部分？我一直在迴避什麼？',
+ B:'今日覺察練習：把關鍵一句話設成手機桌面，今天至少停下來三次，看看自己有沒有活出這句話。',
+ E:'第一張是現況，第二張是可能的發展。從現況走到發展，中間需要你做的那件事，就是今天的行動。',
+ F:'三張牌依序是過去、現在與可能的發展，牌號也起出了卦。先看本卦與變卦，再展開互卦、錯卦、綜卦。'};
+const calmQs=c=>[`看到「${c.title}」這兩個字，你心裡第一個浮現的畫面或人是什麼？`,`「${c.phrase.replace(/\n/g,'，')}」這句話，你最想對哪一段經歷說？`,'如果你的靈魂此刻可以對你說一句話，它會說什麼？'];
+const blessOf=c=>BLESS[c.id-1];
+const yr=r=>+(r.data&&r.data.year||2027);
+function topCopy(h){return `你的問題核心`}
+function renderResult(again){const h=HALLS[cur.hall],k=h.kind||'std',cs=(cur.ids||[]).map(i=>byId[i]),D=cur.data||{};let hx=null;
+ if(cur.mode==='F')hx=calc(cur.ids);
+ const d=new Date(cur.ts);const when=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+ let s=`<button class="back" data-home2>← 回首頁</button><div class="res-h"><div style="color:var(--dim);margin-top:16px">${gOf(cur.hall)}．${when}${again?'．今日已翻牌，明日再來':''}</div><h2>${h.name}</h2></div>`;
+ const pv=`<div class="sec pv" id="pv"><p class="wait">正在製作卡片…</p></div><p class="btns" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="sbtn primary" data-savepv>存成圖片</button></p>`;
+ if(k==='std'||k==='calm'||k==='single')s+=`<div class="core-q"><small>你的問題核心</small>${cur.question?'「'+esc(cur.question)+'」':k==='single'?yr(cur)+' '+gz(yr(cur))+'年．'+h.dom:MODE[cur.mode]}</div>`;
+ if(k==='bless')s+=`<div class="core-q"><small>祈福對象</small>${esc(D.to)}</div>`+pv;
+ if(k==='fu')s+=`<div class="core-q"><small>我的願望</small>${esc(D.wish)}<br><small style="margin-top:6px">第一步</small>${esc(D.step)}${D.due?`　<span style="color:var(--dim)">完成日期 ${esc(D.due)}</span>`:''}</div>`+pv;
+ if(k==='taisui'){const rel=taisui(yr(cur),D.zod);s+=`<div class="sec"><h3>${yr(cur)} ${gz(yr(cur))}年．生肖${esc(D.zod)}</h3><div class="rel">${rel.length?rel.map(r=>`<span>${r}</span>`).join(''):'<span class="none">今年沒有沖犯</span>'}</div>
+  ${rel.length?'<ul>'+rel.map(r=>`<li>${r}：${RELD[r]}</li>`).join('')+'</ul>':'<p>點一盞光明燈，祈求這一年平安順遂。</p>'}
+  <p class="hint">「犯太歲」是民俗上對這些地支關係的稱呼，「安太歲」是祈求平安的儀式；各宮廟的安奉範圍依當年公告。${yr(cur)===2027?'2027 年立春為 2 月 4 日，正月初一為 2 月 6 日。':''}資料依據：國史館臺灣文獻館、《三命通會》卷二。</p></div>`+pv}
+ if(k==='liunian')s+=`<div class="core-q"><small>${yr(cur)} ${gz(yr(cur))}年．流年籤</small>${cur.question?'「'+esc(cur.question)+'」':'整體與全年'}</div>`+pv;
+ if(k==='closing')s+=pv;
+ if(k==='vow'){const ref=D.ref&&store.get('book',[]).find(r=>r.id===+D.ref);s+=`<div class="core-q"><small>${esc(D.st||'')}</small>${esc(D.story)}${ref?`<br><small style="margin-top:6px">連結：${new Date(ref.ts).getMonth()+1}/${new Date(ref.ts).getDate()} ${esc(HALLS[ref.hall].name)}．${esc(ref.ids.map(i=>byId[i].title).join('．'))}</small>`:''}</div>`+pv+`<div class="sec"><h3>貼到工作坊群組</h3><p>存好圖片後，連同下面這段文字一起貼到量子工作坊 LINE 群組。</p><p><button class="sbtn" id="cp-vow">複製群組文字</button></p></div>`}
+ if(cs.length)s+=`<div class="sec"><h3>${k==='liunian'?'九張牌':'牌卡'}</h3><div class="cards">${cs.map(cardHtml).join('')}</div></div>`;
+ if(READ[cur.mode]&&(k==='std'))s+=`<div class="sec"><h3>解讀</h3><p>${READ[cur.mode]}</p></div>`;
+ if(k==='bless')s+=`<div class="sec"><h3>祝福語</h3><p style="font:400 19px/1.7 var(--kai)">${esc(blessOf(cs[0]))}</p><p class="hint">存成圖片後，用 LINE 傳給${esc(D.to)}。</p></div>`;
+ if(k==='calm')s+=`<div class="sec"><h3>三個問題，問你的心</h3><ol class="qs">${calmQs(cs[0]).map(q=>`<li>${esc(q)}</li>`).join('')}</ol><p class="hint">不必急著回答。寫在紙上，或帶去和 AI 慢慢聊。</p></div>`;
+ if(k==='single'||k==='taisui')s+=`<div class="sec"><h3>這一年的提醒</h3><p>把關鍵一句話當作${k==='taisui'?'護身':'這一域'}的年度提醒，每季回來看一次：做到了沒有？</p></div>`;
+ if(k==='liunian')s+=`<div class="sec"><h3>怎麼看</h3><p>前五張是五域的整體，從最底層的健康往上看：哪一域的牌最讓你有感，就是今年的重點。後四張是一季一張，每季開始時回來看那一張，對照當季的行動。</p></div>`;
+ if(hx){s+=`<div class="sec"><h3>卦象</h3><p style="color:var(--dim)">第一張牌號 ${cur.ids[0]} 起上卦，第二張 ${cur.ids[1]} 起下卦，第三張 ${cur.ids[2]} 定動爻。</p><div class="hexes">${hexHtml(hx.hex[0],hx.moving)}${hexHtml(hx.hex[1],hx.moving)}</div>
+  <details class="more"><summary>展開互卦、錯卦、綜卦</summary><div class="hexes">${hx.hex.slice(2).map(x=>hexHtml(x,hx.moving)).join('')}</div></details>
+  <p style="margin-top:12px"><button class="sbtn" data-savehex>卦象存成圖片</button></p></div>`}
+ if(cs.length&&k!=='liunian'){const doms=[...new Set(cs.map(c=>c.domain))];s+=`<div class="sec"><h3>綜合判斷</h3><p>這次的牌落在「${doms.join('、')}」。接下來一週，留意這${doms.length>1?'幾':'一'}域有沒有出現與牌意呼應的事，記下來。這是驗證，讓牌卡回到你的真實生活。</p></div>`}
+ if(cs.length)s+=`<div class="sec"><h3>立即行動</h3><ul>${cs.map((c,i)=>`<li>${k==='liunian'?'<b style="color:var(--gold)">'+posOf(cur,i)+'</b>　':''}${esc(c.action)}</li>`).join('')}</ul></div>`;
+ const rc=resumeMode(cur);
+ s+=`<div class="sec export"><h3>帶去問 AI，繼續深談</h3><p style="margin:0">「複製給任何 AI」適用 ChatGPT、Gemini、Claude 等。${rc?'用希望學院的人生掃描儀 SKILL，請複製「接續碼」，可沿用原牌接續。':''}</p>
+ <div class="btns"><button class="sbtn primary" id="cp-ai">複製給任何 AI</button>${rc?'<button class="sbtn" id="cp-code">複製接續碼</button>':''}${cur.hall==='daily'?'':`<button class="sbtn" data-hall="${cur.hall}">再來一次</button>`}</div></div>`;
+ $('#res').innerHTML=s;
+ $('[data-home2]').addEventListener('click',()=>{location.hash='home';show('home')});
+ $('#cp-ai').addEventListener('click',()=>copy(aiText(),'已複製，貼到任何 AI 即可'));
+ if(rc)$('#cp-code').addEventListener('click',()=>copy(resumeCode(),'接續碼已複製'));
+ if($('#cp-vow'))$('#cp-vow').addEventListener('click',()=>copy(vowText(),'已複製，貼到群組即可'));
+ if($('#pv'))buildPv(cur.id);
+}
+let pvBlob=null;
+async function buildPv(id){pvBlob=null;const cv=await specialCanvas();if(!cur||cur.id!==id)return;const blob=await new Promise(r=>cv.toBlob(r,'image/png'));pvBlob=blob;const u=URL.createObjectURL(blob);const box=$('#pv');if(box)box.innerHTML=`<img src="${u}" alt="${esc(HALLS[cur.hall].name)}">`}
+$('#res').addEventListener('click',e=>{const f=e.target.closest('[data-focus]'),sv=e.target.closest('[data-save]'),sh=e.target.closest('[data-savehex]'),sp=e.target.closest('[data-savepv]');
+ if(f){const id=+f.dataset.focus;cur.focus=cur.focus===id?null:id;const book=store.get('book',[]),b=book.find(x=>x.id===cur.id);if(b){b.focus=cur.focus;store.set('book',book)}
+  const dd=store.get('daily',null);if(dd&&dd.rec&&dd.rec.id===cur.id){dd.rec.focus=cur.focus;store.set('daily',dd)}
+  const y=scrollY;renderResult(false);scrollTo(0,y);if(cur.focus)toast('已標記，匯出時 AI 會優先深入這張')}
+ if(sv)saveImg('card',+sv.dataset.save);if(sh)saveImg('hex');if(sp)saveImg('pv')});
+
+/* ===== 匯出 ===== */
+function resumeMode(r){const h=HALLS[r.hall];if(!r.mode||!r.ids||!r.ids.length)return null;const need={A:1,B:1,C:1,D:1,E:2,F:3}[r.mode];return need===r.ids.length?r.mode:null}
+function resumeQ(r){const h=HALLS[r.hall],D=r.data||{};
+ if(h.kind==='bless')return `為「${D.to}」祈福`;if(h.kind==='fu')return `我的願望：${D.wish}｜第一步：${D.step}${D.due?'｜完成日期：'+D.due:''}`;
+ if(h.kind==='taisui'){const rel=taisui(yr(r),D.zod);return `${yr(r)} ${gz(yr(r))}年安太歲｜生肖${D.zod}｜${rel.length?rel.join('、'):'今年沒有沖犯'}`}
+ if(h.kind==='single')return `${yr(r)} ${gz(yr(r))}年${h.dom}流年`;if(h.kind==='liunian')return `${yr(r)} ${gz(yr(r))}年流年籤${r.question?'｜'+r.question:''}`;return r.question}
+function hexLine(h){return `${h.label}：${fullName(h)}（第${h.number}卦）｜初爻到上爻：${h.lines.map((l,i)=>YAO[i]+(l?'陽':'陰')).join('、')}｜卦辭：${zyBy[h.number].judgment}`}
+function aiText(){const h=HALLS[cur.hall],cs=(cur.ids||[]).map(i=>byId[i]),D=cur.data||{},k=h.kind||'std';
+ let t=`我剛在希望學院的「人生掃描儀」網頁${cs.length?'翻牌':'完成「'+h.name+'」'}，請依下列結果陪我深入討論。\n\n【模組】${gOf(cur.hall)}．${h.name}${cur.mode?'（'+cur.mode+' '+MODE[cur.mode]+'）':''}\n`;
+ const q=resumeQ(cur);if(q)t+=`【主題】${q}\n`;else if(cs.length)t+=`【我的問題】沒有寫出，請以「${cur.mode?MODE[cur.mode]:h.name}」為焦點\n`;
+  if(k==='closing')t+=`【人生的一句話】${D.line}\n`;
+ if(k==='vow')t+=`【狀態】${D.st}\n【發生了什麼】${D.story}\n`;
+ if(cs.length){t+='【翻牌結果】\n';cs.forEach((c,i)=>{const pos=posOf(cur,i);t+=`${i+1}. ${pos?'（'+pos+'）':''}第${c.id}張「${c.title}」．${c.chakra_color}${isWhite(c)&&cur.mode==='F'?'．白牌':''}\n   關鍵一句話：${c.phrase.replace(/\n/g,'，')}\n   牌卡說明：${c.text}\n`})}
+ if(cur.focus)t+=`【想深入的牌】第${cur.focus}張「${byId[cur.focus].title}」\n`;
+ if(cur.mode==='F'){const x=calc(cur.ids);t+=`【卦象】動爻：${YAO[x.moving-1]}\n`+x.hex.map(hexLine).join('\n')+`\n本卦動爻爻辭：${zyBy[x.hex[0].number].lines[x.moving-1]}\n`;
+  t+='\n請依序回覆：1. 我的問題核心；2. 三張牌依過去、現在、可能發展的脈絡（白牌為優先留意的象徵）；3. 五卦分別對應本質、可能發展、過程、反向觀點、對方視角；4. 值得觀察或驗證的部分；5. 至少一項可以立刻開始的行動。'}
+ else if(k==='liunian')t+='\n請依序回覆：1. 前五張依健康、家庭、財富、事業、定位層，由下往上看今年整體；2. 後四張逐季提醒；3. 今年最值得投入的一域；4. 每季一項具體行動。';
+ else if(k==='bless')t+=`\n請幫我把這張牌的意思，寫成一段送給「${D.to}」的祝福，溫暖、具體、不超過一百字。`;
+ else if(k==='fu')t+='\n請幫我檢查這個願望夠不夠具體，把第一步拆成本週可以做的三件事，並提醒我可能卡住的地方。';
+ else if(k==='calm')t+='\n請用溫和的提問陪我對話，一次只問一個問題，等我回答再往下，幫助我聽見內心真正的聲音。';
+ else if(k==='closing')t+='\n請幫我看看這句話，問我三個問題，讓它更貼近我真正想成為的人。';
+ else if(k==='vow')t+='\n請幫我回顧這段歷程：我做對了什麼、學到了什麼，下一步可以往哪裡走。';
+ else t+='\n請依序回覆：1. 我的問題核心；2. 逐張解讀'+(cur.mode==='E'?'（第一張現況、第二張可能發展）':'')+'；3. 綜合判斷，指出值得觀察或驗證的部分；4. 至少一項可以立刻開始的具體行動。';
+ return t+'\n\n提醒：牌卡與易經用於自我覺察與決策反思；涉及醫療、法律、投資的事實與決定，請以可查證的依據為準。'}
+function resumeCode(){const p={mode:resumeMode(cur),cards:cur.ids,question:resumeQ(cur)||null,focus:cur.focus};
+ if(p.mode==='F'){const x=calc(cur.ids);p.moving=x.moving;p.hexagrams=x.hex.map(h=>({label:h.label,name:h.name,lines:h.lines,number:h.number}))}
+ return 'HOPE AI Scanner｜接續網頁掃描 v1\n'+JSON.stringify(p)}
+function vowText(){const D=cur.data||{},ref=D.ref&&store.get('book',[]).find(r=>r.id===+D.ref);
+ return `【還願卡．${D.st}】\n${ref?`${new Date(ref.ts).getMonth()+1}/${new Date(ref.ts).getDate()} 翻到「${ref.ids.map(i=>byId[i].title).join('、')}」\n`:''}${D.story}${D.sign?'\n— '+D.sign:''}\n（人生掃描儀．還願壁）`}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){modal(`<p style="margin-top:0">請長按下方文字全選，再複製：</p><textarea readonly>${esc(text)}</textarea><p><button class="sbtn" data-close>關閉</button></p>`);const ta=$('#modal textarea');ta.focus();ta.select()}}
+
+/* ===== 存圖 ===== */
+function wrapText(ctx,text,maxW){const out=[];for(const para of String(text).split('\n')){let line='';const no='，。、；：！？」）』…%';for(const ch of para){const t=line+ch;if(ctx.measureText(t).width>maxW&&line&&!no.includes(ch)){out.push(line);line=ch}else line=t}out.push(line)}return out}
+function frame(ctx,W,H,accent){ctx.fillStyle='#07060b';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(242,194,48,.05)';ctx.lineWidth=1;for(let x=0;x<W;x+=54){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=54){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ const g=ctx.createRadialGradient(W/2,420,10,W/2,420,W*.75);g.addColorStop(0,'rgba(242,194,48,.18)');g.addColorStop(.5,'rgba(60,40,90,.18)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(W/2,420);ctx.strokeStyle='rgba(242,194,48,.14)';ctx.lineWidth=2;[330,300,250].forEach(r=>{ctx.beginPath();ctx.arc(0,0,r,0,6.3);ctx.stroke()});
+ for(let i=0;i<16;i++){ctx.save();ctx.rotate(i*Math.PI/8);ctx.beginPath();ctx.moveTo(0,-110);ctx.quadraticCurveTo(70,-190,0,-280);ctx.quadraticCurveTo(-70,-190,0,-110);ctx.stroke();ctx.restore()}ctx.restore();
+ ctx.strokeStyle=accent;ctx.lineWidth=1.5;ctx.strokeRect(48,48,W-96,H-96);ctx.strokeStyle='#F2C230';ctx.lineWidth=4;
+ [[48,48,1,1],[W-48,48,-1,1],[48,H-48,1,-1],[W-48,H-48,-1,-1]].forEach(([x,y,sx,sy])=>{ctx.beginPath();ctx.moveTo(x,y+sy*50);ctx.lineTo(x,y);ctx.lineTo(x+sx*50,y);ctx.stroke()})}
+function foot(ctx,W,H,rec){const h=HALLS[rec.hall];ctx.textAlign='center';ctx.fillStyle='#b3a385';ctx.font='400 30px "Noto Serif TC",serif';const d=new Date(rec.ts);ctx.fillText(`人生掃描儀．${gOf(rec.hall)}．${h.name}．${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`,W/2,H-110);
+ ctx.fillStyle='#c8321e';ctx.fillRect(W/2-34,H-96,68,40);ctx.fillStyle='#fbe9d0';ctx.font='900 24px "Noto Serif TC",serif';ctx.fillText('希望',W/2,H-67)}
+const FONTCH='人生掃描儀．今日運勢有問必答祈福台符堂靜心堂光明燈區還願壁基本盤狀態課題快速翻牌問事前程卡轉運靈收心安太歲流年籤財富健康希望今日配戴飾品五域行動我的願望第一步完成日期給以普賢菩薩心咒為你點亮生肖值沖刑害破沒有犯護身牌季家庭事業定位層已實現進行中有了新領悟連結翻到真言0123456789/:：、。，「」';
+async function fontsFor(txt){txt+=FONTCH;try{await Promise.all([document.fonts.load('900 60px "Noto Serif TC"',txt),document.fonts.load('400 40px "Noto Serif TC"',txt),document.fonts.load('400 40px "LXGW WenKai TC"',txt),document.fonts.load('700 40px "LXGW WenKai TC"',txt)]);await document.fonts.ready}catch(e){}}
+function para(ctx,t,x,y,maxW,font,color,lh,align){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||'left';const ax=align==='center'?x+maxW/2:x;wrapText(ctx,t,maxW).forEach(l=>{ctx.fillText(l,ax,y);y+=lh});return y}
+function mk(W,H){const cv=document.createElement('canvas');cv.width=W;cv.height=H;return[cv,cv.getContext('2d')]}
+async function cardCanvas(c){const W=1080,H=1620,[cv,ctx]=mk(W,H),col=colorOf(c);
+ await fontsFor(c.title+c.phrase+c.text+c.chakra_color+c.domain+col.name+c.action);
+ frame(ctx,W,H,col.hex);ctx.textAlign='center';
+ ctx.fillStyle=col.hex;ctx.beginPath();ctx.arc(W/2,190,62,0,7);ctx.fill();ctx.fillStyle='#140e06';ctx.font='900 56px "Noto Serif TC",serif';ctx.fillText(c.id,W/2,210);
+ ctx.fillStyle='#b3a385';ctx.font='400 32px "Noto Serif TC",serif';ctx.fillText(c.chakra_color,W/2,310);
+ ctx.fillStyle='#F2C230';ctx.shadowColor='rgba(242,194,48,.45)';ctx.shadowBlur=30;ctx.font='900 170px "Noto Serif TC",serif';ctx.fillText(c.title,W/2,500);ctx.shadowBlur=0;
+ ctx.fillStyle='#efe5cf';ctx.font='700 54px "LXGW WenKai TC",serif';let y=620;c.phrase.split('\n').forEach(l=>{ctx.fillText(l,W/2,y);y+=78});
+ y+=20;ctx.strokeStyle='#a77c1a';ctx.beginPath();ctx.moveTo(W/2-160,y);ctx.lineTo(W/2+160,y);ctx.stroke();y+=80;
+ y=para(ctx,c.text,120,y,W-240,'400 38px "LXGW WenKai TC",serif','#d8ccb2',62);
+ y+=40;ctx.font='400 36px "LXGW WenKai TC",serif';const al=wrapText(ctx,c.action,W-300),bh=al.length*56+90;ctx.fillStyle='rgba(242,194,48,.07)';ctx.strokeStyle='#a77c1a';ctx.fillRect(110,y,W-220,bh);ctx.strokeRect(110,y,W-220,bh);
+ ctx.textAlign='left';ctx.fillStyle='#F2C230';ctx.font='900 30px "Noto Serif TC",serif';ctx.fillText('今日行動',150,y+50);para(ctx,c.action,150,y+102,W-300,'400 36px "LXGW WenKai TC",serif','#efe5cf',56);
+ ctx.textAlign='center';ctx.fillStyle='#F2C230';ctx.font='400 32px "Noto Serif TC",serif';ctx.fillText(`五域：${c.domain}　今日配戴：${col.name}飾品`,W/2,Math.max(y+bh+80,H-200));
+ foot(ctx,W,H,cur);return cv}
+async function hexCanvas(){const W=1080,H=1620,[cv,ctx]=mk(W,H),x=calc(cur.ids);
+ const [b,c]=x.hex,zb=zyBy[b.number],zc=zyBy[c.number];await fontsFor(fullName(b)+fullName(c)+zb.judgment+zc.judgment+zb.lines[x.moving-1]+'本卦變卦動爻初二三四五上第白話牌號→'+HEXV[b.number-1]+HEXV[c.number-1]);
+ frame(ctx,W,H,'#c8321e');ctx.textAlign='center';ctx.fillStyle='#b3a385';ctx.font='400 34px "Noto Serif TC",serif';ctx.fillText(`牌號 ${cur.ids.join('．')}`,W/2,150);
+ const drawHex=(hx,cx,mv)=>{for(let i=0;i<6;i++){const yy=520-i*48;ctx.fillStyle=mv===i+1?'#e2553c':'#F2C230';if(hx.lines[i])ctx.fillRect(cx-120,yy,240,28);else{ctx.fillRect(cx-120,yy,100,28);ctx.fillRect(cx+20,yy,100,28)}}
+  ctx.textAlign='center';ctx.fillStyle='#b3a385';ctx.font='400 32px "Noto Serif TC",serif';ctx.fillText(hx.label,cx,230);ctx.fillStyle='#F2C230';ctx.font='900 64px "Noto Serif TC",serif';ctx.fillText(hx.name,cx,630);ctx.fillStyle='#b3a385';ctx.font='400 30px "Noto Serif TC",serif';ctx.fillText(fullName(hx)+'．第'+hx.number+'卦',cx,680)};
+ drawHex(b,300,x.moving);drawHex(c,780,0);ctx.fillStyle='#F2C230';ctx.font='900 60px "Noto Serif TC",serif';ctx.fillText('→',540,400);
+ let y=790;const blk=(t,f,colr,lh)=>{y=para(ctx,t,120,y,W-240,f,colr,lh)+18};
+ blk('本卦．'+zb.judgment,'400 38px "LXGW WenKai TC",serif','#efe5cf',58);blk('白話：'+HEXV[b.number-1],'400 32px "Noto Serif TC",serif','#d8ccb2',50);
+ blk(`動爻${YAO[x.moving-1]}：${zb.lines[x.moving-1]}`,'400 38px "LXGW WenKai TC",serif','#f08a75',58);
+ blk('變卦．'+zc.judgment,'400 38px "LXGW WenKai TC",serif','#efe5cf',58);blk('白話：'+HEXV[c.number-1],'400 32px "Noto Serif TC",serif','#d8ccb2',50);
+ foot(ctx,W,H,cur);return cv}
+function glowTitle(ctx,t,x,y,size){ctx.textAlign='center';ctx.fillStyle='#F2C230';ctx.shadowColor='rgba(242,194,48,.45)';ctx.shadowBlur=30;ctx.font=`900 ${size}px "Noto Serif TC",serif`;ctx.fillText(t,x,y);ctx.shadowBlur=0}
+function label(ctx,t,x,y,size,color){ctx.textAlign='center';ctx.fillStyle=color||'#b3a385';ctx.font=`400 ${size||32}px "Noto Serif TC",serif`;ctx.fillText(t,x,y)}
+async function specialCanvas(){const h=HALLS[cur.hall],k=h.kind,D=cur.data||{},cs=(cur.ids||[]).map(i=>byId[i]),c=cs[0];
+ await fontsFor(JSON.stringify(D)+(inviteCode()||'')+CFG.SITE_URL+'送你一組結緣碼到輸入即可開通在'+cs.map(c=>c.title+c.phrase+c.action).join('')+(c?blessOf(c):'')+disp(M[h.mantra].zh)+M[h.mantra].name);
+ if(k==='bless'){const W=1080,H=1350,[cv,ctx]=mk(W,H),col=colorOf(c);frame(ctx,W,H,col.hex);
+  label(ctx,'祈福卡',W/2,150,34,'#F2C230');para(ctx,'給 '+D.to,100,250,W-200,'700 56px "LXGW WenKai TC",serif','#efe5cf',70,'center');
+  glowTitle(ctx,c.title,W/2,470,150);let y=para(ctx,c.phrase.replace(/\n/g,'，'),120,570,W-240,'400 36px "LXGW WenKai TC",serif','#b3a385',52,'center')+40;
+  y=para(ctx,blessOf(c),130,y,W-260,'700 50px "LXGW WenKai TC",serif','#efe5cf',76,'center')+30;
+  label(ctx,(D.from?D.from+' ':'')+'以普賢菩薩心咒為你祈福',W/2,y+20,32,'#F2C230');label(ctx,disp(M['13'].zh),W/2,y+76,30);
+  const inv=inviteCode();if(inv){ctx.fillStyle='rgba(242,194,48,.08)';ctx.fillRect(160,H-260,W-320,96);ctx.strokeStyle='#a77c1a';ctx.strokeRect(160,H-260,W-320,96);label(ctx,'送你一組結緣碼　'+inv,W/2,H-222,30,'#F2C230');label(ctx,CFG.SITE_URL?'到 '+CFG.SITE_URL.replace(/^https?:\/\//,'')+' 輸入即可開通':'在人生掃描儀輸入即可開通',W/2,H-180,24)}
+  foot(ctx,W,H,cur);return cv}
+ if(k==='fu'){const W=1080,H=1920,[cv,ctx]=mk(W,H);frame(ctx,W,H,'#c8321e');
+  const px=300,pw=480,py=150,ph=1000;const g=ctx.createLinearGradient(px,0,px+pw,0);g.addColorStop(0,'#c99a2a');g.addColorStop(.5,'#f2d16a');g.addColorStop(1,'#c99a2a');ctx.fillStyle=g;ctx.shadowColor='rgba(242,194,48,.5)';ctx.shadowBlur=60;ctx.fillRect(px,py,pw,ph);ctx.shadowBlur=0;
+  ctx.strokeStyle='#9b2416';ctx.lineWidth=5;ctx.strokeRect(px+22,py+22,pw-44,ph-44);ctx.lineWidth=2;ctx.strokeRect(px+34,py+34,pw-68,ph-68);
+  ctx.fillStyle='#9b2416';ctx.textAlign='center';ctx.font='900 54px "Noto Serif TC",serif';ctx.fillText('轉運符',W/2,py+120);
+  ctx.font='900 230px "Noto Serif TC",serif';[...c.title].forEach((ch,i)=>ctx.fillText(ch,W/2,py+380+i*250));
+  ctx.font='700 30px "LXGW WenKai TC",serif';const mz=disp(M['06'].zh).split('‧');let my=py+ph-150;ctx.fillText(mz.slice(0,3).join('‧'),W/2,my);ctx.fillText(mz.slice(3).join('‧'),W/2,my+44);
+  ctx.beginPath();ctx.arc(W/2,py+ph-60,0,0,1);ctx.fillStyle='#c8321e';ctx.fillRect(W/2+150,py+ph-120,70,70);ctx.fillStyle='#fbe9d0';ctx.font='900 26px "Noto Serif TC",serif';ctx.fillText('希望',W/2+185,py+ph-76);
+  let y=py+ph+100;label(ctx,'我的願望',W/2,y,30,'#F2C230');y=para(ctx,D.wish,120,y+60,W-240,'700 44px "LXGW WenKai TC",serif','#efe5cf',64,'center')+20;
+  label(ctx,'第一步',W/2,y,30,'#F2C230');y=para(ctx,D.step,120,y+56,W-240,'400 40px "LXGW WenKai TC",serif','#efe5cf',58,'center')+10;
+  if(D.due){label(ctx,'完成日期　'+D.due,W/2,y+20,32,'#F2C230')}
+  foot(ctx,W,H,cur);return cv}
+ if(k==='taisui'){const W=1080,H=1350,[cv,ctx]=mk(W,H),col=colorOf(c),rel=taisui(yr(cur),D.zod);frame(ctx,W,H,'#F2C230');
+  const lg=ctx.createRadialGradient(W/2,230,5,W/2,230,150);lg.addColorStop(0,'rgba(255,246,208,1)');lg.addColorStop(.3,'rgba(255,204,77,.85)');lg.addColorStop(1,'rgba(255,122,42,0)');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(W/2,230,150,0,6.3);ctx.fill();
+  label(ctx,`${yr(cur)} ${gz(yr(cur))}年．光明燈`,W/2,440,40,'#F2C230');label(ctx,`${D.who?'為 '+D.who+'　':''}生肖${D.zod}　${rel.length?rel.join('、'):'今年沒有沖犯'}`,W/2,500,34,'#efe5cf');
+  label(ctx,'護身牌',W/2,600,30);glowTitle(ctx,c.title,W/2,760,150);let y=para(ctx,c.phrase,120,850,W-240,'700 46px "LXGW WenKai TC",serif','#efe5cf',66,'center')+30;
+  y=para(ctx,'今年行動：'+c.action,140,y,W-280,'400 36px "LXGW WenKai TC",serif','#d8ccb2',54,'center');label(ctx,disp(M['03'].zh),W/2,Math.max(y+50,H-190),30,'#F2C230');
+  foot(ctx,W,H,cur);return cv}
+ if(k==='liunian'){const W=1080,H=1920,[cv,ctx]=mk(W,H);frame(ctx,W,H,'#F2C230');
+  label(ctx,`${yr(cur)} ${gz(yr(cur))}年`,W/2,150,36,'#b3a385');glowTitle(ctx,'流年籤',W/2,250,90);
+  const cell=(c,pos,x,y,w,hh)=>{const col=colorOf(c);ctx.fillStyle='rgba(24,19,34,.85)';ctx.strokeStyle=col.hex;ctx.lineWidth=2;ctx.fillRect(x,y,w,hh);ctx.strokeRect(x,y,w,hh);
+   ctx.textAlign='left';ctx.fillStyle='#b3a385';ctx.font='400 26px "Noto Serif TC",serif';ctx.fillText(pos,x+24,y+44);ctx.fillStyle=col.hex;ctx.beginPath();ctx.arc(x+w-40,y+36,16,0,6.3);ctx.fill();
+   ctx.fillStyle='#F2C230';ctx.font='900 56px "Noto Serif TC",serif';ctx.fillText(c.title,x+24,y+116);para(ctx,c.phrase.replace(/\n/g,'，'),x+24,y+164,w-48,'400 26px "LXGW WenKai TC",serif','#efe5cf',38)};
+  label(ctx,'五域．看整體（由下往上）',W/2,340,30,'#F2C230');
+  const w2=(W-240-30)/2;cs.slice(0,5).forEach((c,i)=>{const p=posOf(cur,i);if(i<4){const col=i%2,row=Math.floor(i/2);cell(c,p,120+col*(w2+30),370+row*250,w2,220)}else cell(c,p,120,870,W-240,220)});
+  label(ctx,'四季．看全年',W/2,1160,30,'#F2C230');cs.slice(5).forEach((c,i)=>{const col=i%2,row=Math.floor(i/2);cell(c,posOf(cur,i+5),120+col*(w2+30),1190+row*250,w2,220)});
+  foot(ctx,W,H,cur);return cv}
+ if(k==='closing'){const W=1080,H=1350,[cv,ctx]=mk(W,H);frame(ctx,W,H,'#F2C230');label(ctx,'收心．人生的一句話',W/2,170,36,'#F2C230');
+  ctx.font='700 64px "LXGW WenKai TC",serif';const ls=wrapText(ctx,D.line,W-260);let y=Math.max(360,640-ls.length*48);ctx.shadowColor='rgba(242,194,48,.35)';ctx.shadowBlur=20;y=para(ctx,D.line,130,y,W-260,'700 64px "LXGW WenKai TC",serif','#F2C230',96,'center');ctx.shadowBlur=0;
+  label(ctx,disp(M['10'].zh)+'　'+M['10'].name,W/2,Math.max(y+80,H-220),30);foot(ctx,W,H,cur);return cv}
+ if(k==='vow'){const W=1080,H=1350,[cv,ctx]=mk(W,H),ref=D.ref&&store.get('book',[]).find(r=>r.id===+D.ref);frame(ctx,W,H,'#F2C230');
+  label(ctx,'還願卡',W/2,160,36,'#F2C230');glowTitle(ctx,D.st||'',W/2,290,96);let y=360;
+  if(ref){label(ctx,`${new Date(ref.ts).getMonth()+1}/${new Date(ref.ts).getDate()} 翻到「${ref.ids.map(i=>byId[i].title).join('、')}」`,W/2,y,34,'#efe5cf');y+=60}
+  y=para(ctx,D.story,130,y+30,W-260,'400 42px "LXGW WenKai TC",serif','#efe5cf',66,'left')+20;if(D.sign)label(ctx,'— '+D.sign,W/2,y+20,34,'#F2C230');
+  label(ctx,disp(M['11'].zh)+'　'+M['11'].name,W/2,H-200,30);foot(ctx,W,H,cur);return cv}
+ return cardCanvas(c)}
+async function saveImg(kind,id){let blob=null,name='';const h=HALLS[cur.hall];
+ if(kind==='pv'&&pvBlob){blob=pvBlob}else{toast('正在製作圖片…');const cv=kind==='card'?await cardCanvas(byId[id]):kind==='hex'?await hexCanvas():await specialCanvas();blob=await new Promise(r=>cv.toBlob(r,'image/png'))}
+ if(!blob){toast('圖片製作失敗');return}
+ name=kind==='card'?`人生掃描儀_${id}_${byId[id].title}.png`:kind==='hex'?`人生掃描儀_卦象_${cur.ids.join('-')}.png`:`人生掃描儀_${h.name}.png`;
+ if(DL){try{await DL.save({filename:name,data:blob});toast('圖片已儲存');return}catch(e){if(e&&e.code==='declined'){hideToast();return}}}
+ if(window.self===window.top){try{const file=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:h.name});hideToast();return}}catch(e){if(e&&e.name==='AbortError'){hideToast();return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+ const url=URL.createObjectURL(blob);modal(`<img src="${url}" alt="圖片"><p>長按圖片（手機）或按右鍵（電腦）即可儲存。</p><p><button class="sbtn" data-close>關閉</button></p>`);hideToast()}
+
+/* ===== 掃描紀錄 ===== */
+function recTitle(r){const h=HALLS[r.hall];if(r.ids&&r.ids.length)return r.ids.map(i=>byId[i].title).join('．');const D=r.data||{};return (D.line||D.story||'').slice(0,24)}
+function renderBook(){const book=store.get('book',[]);$('#book-list').innerHTML=book.length?book.map(r=>{const h=HALLS[r.hall],d=new Date(r.ts),sub=r.question||(r.data&&(r.data.to||r.data.wish||r.data.zod&&('生肖'+r.data.zod)))||'';
+ return `<li><span class="when">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span class="what"><b style="color:var(--gold)">${h.name}</b>　${esc(recTitle(r))}${sub?'<br><span style="color:var(--dim)">'+esc(String(sub).slice(0,40))+'</span>':''}</span><button class="sbtn" data-open="${r.id}">重看</button></li>`}).join(''):'<li style="color:var(--dim)">還沒有紀錄。</li>'}
+$('#book-list').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const r=store.get('book',[]).find(x=>x.id===+b.dataset.open);if(r)openResult(r,false)});
+let clearArm=false;$('#book-clear').addEventListener('click',e=>{if(!clearArm){clearArm=true;e.target.textContent='確定清空？再按一次';setTimeout(()=>{clearArm=false;e.target.textContent='清空掃描紀錄'},4000);return}store.set('book',[]);clearArm=false;e.target.textContent='清空掃描紀錄';renderBook()});
+function modal(html){$('#modal-box').innerHTML=html;$('#modal').hidden=false}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))$('#modal').hidden=true});
+let tt=null;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+function hideToast(){$('#toast').hidden=true}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)$('#modal').hidden=true});
+paintMe();paintLocks();refreshMe();
+route();
+}
+</script>
+</body>
+</html>
