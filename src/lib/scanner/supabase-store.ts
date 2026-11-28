@@ -7,11 +7,11 @@ const names: Record<ScannerTable, string> = {
 };
 const keys: Record<ScannerTable, string> = { codes: "code", users: "uid", devices: "token", logs: "id" };
 const toDb = (row: Row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [
-  ({ plusExp: "plus_exp", refCount: "ref_count", lastSeen: "last_seen" } as Record<string, string>)[k] || k,
+  ({ plusExp: "plus_exp", refCount: "ref_count", lastSeen: "last_seen", isTest: "is_test" } as Record<string, string>)[k] || k,
   v === "" && ["exp", "plusExp", "until", "days", "lastSeen"].includes(k) ? null : v,
 ]));
 const fromDb = (row: Row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [
-  ({ plus_exp: "plusExp", ref_count: "refCount", last_seen: "lastSeen" } as Record<string, string>)[k] || k,
+  ({ plus_exp: "plusExp", ref_count: "refCount", last_seen: "lastSeen", is_test: "isTest" } as Record<string, string>)[k] || k,
   v ?? "",
 ]));
 

@@ -10,6 +10,8 @@ export async function POST(request: Request) {
     const input = await request.json();
     if (!input || typeof input !== "object") return NextResponse.json({ error: "格式錯誤" }, { status: 400 });
     const form = { ...input };
+    form.isTest = input.isTest === true;
+    if (form.isTest) form.source = "DEV-TEST";
     if (form.until) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(form.until))) return NextResponse.json({ error: "到期日格式錯誤" }, { status: 400 });
       form.until = new Date(`${form.until}T23:59:59+08:00`).getTime();

@@ -219,6 +219,8 @@ input.tx,select.tx{width:100%;min-height:48px;font:16px/1.4 var(--sans);backgrou
 .sbtn[disabled]{opacity:.45;cursor:not-allowed}
 @media(max-width:760px){.hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lens{grid-column:1/-1;grid-row:1;max-width:440px}.hud b{font-size:20px}.hud b.t{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bigc .in{transform:rotateY(180deg)}}
+.dev-toolbar{position:sticky;top:0;z-index:30;background:#21152b;border-bottom:2px solid #F2C230;padding:10px 16px;color:#fff;font:14px/1.5 var(--sans)}
+.dev-toolbar[hidden]{display:none!important}.dev-toolbar .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dev-toolbar b{color:#F2C230}.dev-toolbar button,.dev-toolbar select{border:1px solid #F2C230;background:#17101e;color:#fff;border-radius:5px;padding:6px 9px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -228,6 +230,7 @@ input.tx,select.tx{width:100%;min-height:48px;font:16px/1.4 var(--sans);backgrou
  <button class="mebtn" id="me-btn" hidden>結緣開通</button>
  <div class="seg" role="group" aria-label="聲音"><button data-sound="voice">院長誦念</button><button data-sound="bell">鐘聲版</button><button data-sound="silent">靜音</button></div>
 </div></header>
+<div class="dev-toolbar" id="dev-toolbar" hidden aria-label="開發測試工具列"></div>
 
 <main id="v-home">
  <section class="hero" aria-label="人生掃描儀">
@@ -631,10 +634,21 @@ async function api(action,p){const req=Object.assign({action,ua:navigator.userAg
  if(CFG.MODE==='demo'){await sleep(350);return HopeCore.handle(demoStore(),req,Date.now(),Math.random)}
  try{const r=await fetch('/api/scanner',{method:'POST',body:JSON.stringify(req),redirect:'follow'});return await r.json()}catch(e){return{ok:false,code:'NET',message:'連線失敗，請確認網路後再試一次。'}}}
 const TIERNAME={free:'免費',member:'結緣',plus:'進階'};
-function myTier(){if(!GATED)return'plus';if(!auth||!auth.me)return'free';const t=auth.me.tier;return t==='進階'?'plus':t==='註冊'?'member':'expired'}
+function myTier(){if(!GATED)return'plus';if(!auth||!auth.me)return'free';if(auth.me.status==='停用')return'disabled';const t=auth.me.tier;return t==='進階'?'plus':t==='註冊'?'member':'expired'}
 function need(k){return GATED?(CFG.TIER[k]||'free'):'free'}
 function can(k){const n=need(k),t=myTier();if(n==='free')return true;if(t==='plus')return true;return t==='member'&&n==='member'}
-function setAuth(a){auth=a;store.set('auth',a);paintMe();paintLocks()}
+function setAuth(a){auth=a;store.set('auth',a);paintMe();paintLocks();paintDevToolbar()}
+const DEV_CASES=['DEV-OK-REG','DEV-OK-PLUS','DEV-1DAY','DEV-1DEV','DEV-EXP','DEV-OFF','DEV-FULL','DEV-GONE','HOPE-2222-2222'];
+async function testApi(action,extra){try{const r=await fetch('/api/scanner/test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({action,token:auth&&auth.token},extra||{}))});return await r.json()}catch(e){return{ok:false,message:'測試工具連線失敗'}}}
+function paintDevToolbar(){const bar=$('#dev-toolbar');if(!bar)return;const enabled=CFG.MODE==='live'&&auth&&auth.me&&auth.me.developer===true;bar.hidden=!enabled;if(!enabled)return;
+ bar.innerHTML=`<div class="wrap"><b>測試模式</b><span>目前：${esc(auth.me.status==='停用'?'停用':auth.me.tier)}</span><label>切換狀態 <select id="dev-state"><option value="">請選擇</option><option value="registered">註冊</option><option value="advanced">進階</option><option value="expired">已到期</option><option value="disabled">停用</option></select></label><button id="dev-reset">重置自己的測試資料</button><span>填入結緣欄：</span>${DEV_CASES.map(c=>`<button data-dev-code="${c}" data-dev-target="register">${c}</button>`).join('')}<span>填入兌換欄：</span>${DEV_CASES.map(c=>`<button data-dev-code="${c}" data-dev-target="redeem">${c}</button>`).join('')}</div>`}
+$('#dev-toolbar').addEventListener('change',async e=>{if(e.target.id!=='dev-state'||!e.target.value)return;const r=await testApi('state',{state:e.target.value});if(!r.ok){toast(r.message);return}setAuth({token:auth.token,me:r.me});location.reload()});
+$('#dev-toolbar').addEventListener('click',async e=>{const button=e.target.closest('button');if(!button)return;
+ if(button.id==='dev-reset'){if(!confirm('刪除自己的測試裝置、推薦碼與紀錄，並恢復預設狀態？'))return;const r=await testApi('reset');if(!r.ok){toast(r.message);return}setAuth(null);location.hash='home';location.reload();return}
+ const code=button.dataset.devCode;if(!code)return;
+ if(button.dataset.devTarget==='redeem'){openMe();$('#rd-code').value=code}
+ else{openJoin(null,'reg');$('#j-code').value=code;$('#j-code').dispatchEvent(new Event('blur'));$('#j-name').value='功能測試';$('#j-phone').value='09'+String(Date.now()).slice(-8);$('#j-ok').checked=true}
+});
 function paintMe(){const b=$('#me-btn');if(!GATED){b.hidden=true;return}b.hidden=false;
  if(auth&&auth.me){const t=auth.me.tier;b.textContent=auth.me.name+'．'+(t==='已到期'?'已到期':t==='進階'?'進階':'已結緣');b.classList.add('on')}else{b.textContent='結緣開通';b.classList.remove('on')}}
 function paintLocks(){$$('.gate[data-hall]').forEach(g=>{const k=g.dataset.hall;let l=g.querySelector('.lock');if(can(k)){if(l)l.remove();return}
@@ -697,10 +711,11 @@ function openMe(msg){if(!auth||!auth.me){openJoin();return}const me=auth.me,t=me
   await api('logout',{token:auth.token});setAuth(null);location.hash='home';show('home');toast('已登出')});
  location.hash='me';show('me')}
 function gateBlocked(k){if(can(k))return false;const t=myTier();
- if(t==='free')openJoin(k);else if(t==='expired')openMe('你的結緣已到期，輸入續約結緣碼就能繼續使用。');
+ if(t==='free')openJoin(k);else if(t==='disabled')openMe('此測試身分已停用，請在測試工具列切換狀態。');else if(t==='expired')openMe('你的結緣已到期，輸入續約結緣碼就能繼續使用。');
  else openMe(`「${esc(HALLS[k].name)}」屬於進階模組。推薦 ${auth.me.refNeed} 位朋友結緣，或向學院索取進階結緣碼，就能開通。`);
  return true}
-async function refreshMe(){if(!GATED||!auth||!auth.token)return;const r=await api('verify',{token:auth.token});
+async function refreshMe(){if(!GATED||!auth||!auth.token)return;let r=CFG.MODE==='live'&&auth.me&&auth.me.developer?await testApi('inspect'):await api('verify',{token:auth.token});
+ if(!r.ok&&r.code==='FORBIDDEN')r=await api('verify',{token:auth.token});
  if(r.ok)setAuth({token:auth.token,me:r.me});else if(r.code==='BAD_TOKEN'||r.code==='USER_DISABLED'){setAuth(null);toast(r.message)}}
 function logUse(rec){if(GATED&&auth&&auth.token)api('log',{token:auth.token,module:rec.hall,ev:'result'})}
 function inviteCode(){if(!GATED||!auth||!auth.me)return null;const r=auth.me.refs.find(x=>!x.used);return r?r.code:null}
@@ -1017,7 +1032,7 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.clos
 let tt=null;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
 function hideToast(){$('#toast').hidden=true}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)$('#modal').hidden=true});
-paintMe();paintLocks();refreshMe();
+paintMe();paintLocks();paintDevToolbar();refreshMe();
 route();
 }
 </script>

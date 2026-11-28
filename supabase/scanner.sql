@@ -196,3 +196,23 @@ END;
 $$;
 
 GRANT EXECUTE ON FUNCTION public.scanner_bump_referral(TEXT, BIGINT, INTEGER, TEXT, BIGINT) TO service_role;
+
+-- =============================================
+-- 開發者測試模式的資料隔離欄位
+-- 全部有預設值，既有列不受影響；is_test 用來讓測試資料跟正式資料分開統計/顯示。
+-- is_test 的隔離靠 app 層傳遞保證（結緣碼 is_test → 使用者 is_test → 該使用者產生的推薦碼 is_test），
+-- 不修改 scanner_claim_code／scanner_bump_referral 這兩個已上線的原子 RPC。
+-- =============================================
+
+ALTER TABLE scanner_codes
+  ADD COLUMN IF NOT EXISTS is_test BOOLEAN NOT NULL DEFAULT false;
+
+ALTER TABLE scanner_users
+  ADD COLUMN IF NOT EXISTS is_test BOOLEAN NOT NULL DEFAULT false;
+
+-- 開發者測試碼入場後綁定的測試身分；不對 profiles 加 FK，維持與 HOPE OS 會員系統脫鉤
+ALTER TABLE scanner_users
+  ADD COLUMN IF NOT EXISTS tester_profile_id UUID;
+
+CREATE INDEX IF NOT EXISTS idx_scanner_codes_is_test ON scanner_codes (is_test);
+CREATE INDEX IF NOT EXISTS idx_scanner_users_is_test ON scanner_users (is_test);

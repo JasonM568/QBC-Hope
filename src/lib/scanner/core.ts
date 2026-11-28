@@ -59,15 +59,17 @@ export const HopeCore = (function () {
   function effTier(u, now) { var e = num(u.exp, 0); if (e && e < now) return '已到期'; var p = num(u.plusExp, 0); if (u.tier === '進階' && (!p || p >= now)) return '進階'; return '註冊'; }
   function out(store, u, now) {
     var c = cfg(store);
+    var originalCode = store.find('codes', function (r) { return sameCode(r.code, u.code); });
     var refs = store.all('codes').filter(function (r) { return r.owner === u.uid && r.kind === '推薦'; })
       .map(function (r) { return { code: r.code, used: num(r.used, 0) >= num(r.cap, 1) }; });
-    return { uid: u.uid, name: u.name, tier: effTier(u, now), exp: num(u.exp, 0), plusExp: u.tier === '進階' ? num(u.plusExp, 0) : -1, refs: refs, refCount: num(u.refCount, 0), refNeed: c.refNeed, rewardTier: c.rewardTier, rewardDays: c.rewardDays };
+    return { uid: u.uid, name: u.name, tier: effTier(u, now), exp: num(u.exp, 0), plusExp: u.tier === '進階' ? num(u.plusExp, 0) : -1, refs: refs, refCount: num(u.refCount, 0), refNeed: c.refNeed, rewardTier: c.rewardTier, rewardDays: c.rewardDays,
+      isTest: u.isTest === true, developer: !!(u.isTest === true && u.source === 'DEV-MASTER' && originalCode && originalCode.obj.isTest === true && originalCode.obj.source === 'DEV-MASTER' && originalCode.obj.status === '啟用'), status: u.status };
   }
   function makeRefs(store, u, now, rand) {
     var c = cfg(store);
     for (var i = 0; i < c.refCount; i++) {
       var code; do { code = genCode(rand); } while (store.find('codes', function (r) { return r.code === code; }));
-      store.insert('codes', { code: code, kind: '推薦', cap: 1, used: 0, tier: c.refTier, days: c.refDays, until: '', devices: 2, source: '推薦', status: '啟用', owner: u.uid, created: now, note: u.name + ' 的推薦碼' });
+      store.insert('codes', { code: code, kind: '推薦', cap: 1, used: 0, tier: c.refTier, days: c.refDays, until: '', devices: 2, source: '推薦', status: '啟用', owner: u.uid, created: now, note: u.name + ' 的推薦碼', isTest: u.isTest === true });
     }
   }
   function newToken(rand) { return rnd(24, rand); }
@@ -91,6 +93,10 @@ export const HopeCore = (function () {
     var birth = String(pr.birth || '').trim(); if (birth && !(/^\d{4}$/.test(birth) && +birth > 1900 && +birth <= new Date(now).getFullYear())) throw err('BIRTH', '出生年請填四位數字，例如 1985。');
     var code = normCode(p.code);
     var cr = store.find('codes', function (r) { return sameCode(r.code, code); });
+    if (cr && cr.obj.kind === '推薦' && cr.obj.owner) {
+      var owner = store.find('users', function (r) { return r.uid === cr.obj.owner; });
+      if (owner && (owner.obj.isTest === true) !== (cr.obj.isTest === true)) throw err('TEST_MISMATCH', '測試碼與正式資料不可混用。');
+    }
     if (store.find('users', function (r) { return normPhone(r.phone) === phone; })) throw err('DUP', '這支手機已經結緣過了，請改用「在這台裝置登入」。');
     var uid;
     do { uid = 'U' + rnd(7, rand); } while (store.find('users', function (r) { return r.uid === uid; }));
@@ -99,7 +105,7 @@ export const HopeCore = (function () {
     catch (e) { if (CODE_MSG[e.message]) throw err(e.message, CODE_MSG[e.message]); throw e; }
     var u = { uid: uid, name: name, phone: phone, line: String(pr.line || '').trim().slice(0, 40), email: email, birth: birth, heard: String(pr.heard || '').slice(0, 30),
       code: code, source: row.source || '', tier: row.tier || '註冊', exp: expFrom(row, now), plusExp: '', devices: num(row.devices, 2) || 2,
-      referrer: row.kind === '推薦' ? row.owner : '', refCount: 0, status: '啟用', consent: c.consentVersion, created: now, lastSeen: now };
+      referrer: row.kind === '推薦' ? row.owner : '', refCount: 0, status: '啟用', consent: c.consentVersion, created: now, lastSeen: now, isTest: row.isTest === true };
     if (u.tier === '進階') { var pe = expFrom(row, now); u.plusExp = pe || ''; u.exp = pe ? Math.max(pe, now + c.refDays * DAY) : 0; }
     store.insert('users', u);
     try { await store.flush(); }
@@ -133,6 +139,7 @@ export const HopeCore = (function () {
     if (!cr) throw err('NOT_FOUND', CODE_MSG.NOT_FOUND);
     if (cr.obj.kind === '推薦') throw err('REF_ONLY', '推薦碼是給新朋友結緣用的，請把它分享出去。');
     if (sameCode(x.u.obj.code, code)) throw err('SAME', '這是你結緣時用過的碼。');
+    if ((x.u.obj.isTest === true) !== (cr.obj.isTest === true)) throw err('TEST_MISMATCH', '測試碼與正式資料不可混用。');
     var u = x.u.obj, patch = {}, curExp = num(u.exp, 0), ne = expFrom(cr.obj, now, curExp);
     if (cr.obj.tier === '進階') {
       var curPlus = effTier(u, now) === '進階' ? num(u.plusExp, 0) : now;
@@ -169,7 +176,7 @@ export const HopeCore = (function () {
     var list = [], custom = String(f.custom || '').split(/[\n,，]+/).map(normCode).filter(Boolean);
     var kind = f.kind === '團體' ? '團體' : '個人', cap = kind === '團體' ? Math.max(1, num(f.cap, 30)) : 1;
     var base = { kind: kind, cap: cap, used: 0, tier: f.tier === '進階' ? '進階' : '註冊', days: num(f.days, 0) || '', until: f.until ? num(f.until, 0) : '', devices: Math.max(1, num(f.devices, 2)),
-      source: String(f.source || '').slice(0, 40), status: '啟用', owner: '', created: now, note: String(f.note || '').slice(0, 80) };
+      source: String(f.source || '').slice(0, 40), status: '啟用', owner: '', created: now, note: String(f.note || '').slice(0, 80), isTest: f.isTest === true };
     if (custom.length) {
       custom.forEach(function (c) {
         if (!/^[A-Z0-9-]{4,24}$/.test(c)) throw err('FORMAT', '自訂碼「' + c + '」只能用英文、數字和減號，4 到 24 字。');
@@ -192,5 +199,5 @@ export const HopeCore = (function () {
       r.ok = true; return r;
     } catch (e) { return { ok: false, code: e.code || 'ERROR', message: e.code ? e.message : '系統忙碌，請稍後再試。' }; }
   }
-  return { SCHEMA: SCHEMA, DATE_KEYS: DATE_KEYS, DEFAULTS: DEFAULTS, genCode: genCode, normCode: normCode, normPhone: normPhone, looksRandom: looksRandom, checksumOk: checksumOk, handle: handle, createCodes: createCodes };
+  return { SCHEMA: SCHEMA, DATE_KEYS: DATE_KEYS, DEFAULTS: DEFAULTS, genCode: genCode, normCode: normCode, normPhone: normPhone, looksRandom: looksRandom, checksumOk: checksumOk, handle: handle, createCodes: createCodes, out: out };
 })();
