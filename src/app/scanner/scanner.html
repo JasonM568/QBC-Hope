@@ -711,7 +711,7 @@ function logUse(rec){if(GATED&&auth&&auth.token)api('log',{token:auth.token,modu
 function inviteCode(){if(!GATED||!auth||!auth.me)return null;const r=auth.me.refs.find(x=>!x.used);return r?r.code:null}
 function inviteText(code){return `我最近在用希望學院的「人生掃描儀」，聽三遍真言、親手翻一張牌，看見此刻的自己。送你一組結緣碼：${code}\n${CFG.SITE_URL?'到 '+CFG.SITE_URL+' 輸入就能開通。':'在人生掃描儀網頁輸入就能開通。'}`}
 $('#me-btn').addEventListener('click',()=>auth&&auth.me?openMe():openJoin());
-if(CFG.MODE==='live')$('#invite-btn').hidden=false;
+// 指定名單白名單尚未建立資料，暫不顯示「索取結緣碼」入口，避免學員被導去查手機號碼卻查不到。
 let foundInviteCode='';
 $('#invite-form').addEventListener('submit',async e=>{e.preventDefault();const er=$('#invite-error'),btn=e.target.querySelector('button[type="submit"]');er.hidden=true;$('#invite-result').hidden=true;foundInviteCode='';btn.disabled=true;btn.textContent='查詢中…';
  try{const response=await fetch('/api/scanner/invite',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({phone:$('#invite-phone').value})});const result=await response.json();
