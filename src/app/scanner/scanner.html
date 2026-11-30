@@ -692,11 +692,10 @@ function openMe(msg){if(!auth||!auth.me){openJoin();return}const me=auth.me,t=me
  <dl class="kv"><dt>目前層級</dt><dd>${t==='已到期'?'<span style="color:var(--red)">已到期</span>':t}</dd><dt>結緣有效期</dt><dd>${exp}</dd><dt>進階（光明燈區）</dt><dd>${t==='進階'?pl:'尚未開通'}</dd></dl>
  <div class="sec" style="margin-top:22px"><h3>我的推薦碼</h3><p>把推薦碼送給朋友，每組可讓一位新朋友結緣。已推薦 <b style="color:var(--gold)">${me.refCount}</b> 位，滿 ${me.refNeed} 位就開通${me.rewardTier}${me.rewardDays>0?me.rewardDays+" 天":"（永久）"}。</p>
  <div class="meter"><i style="width:${Math.min(100,me.refCount/me.refNeed*100)}%"></i></div>
- <ul class="refs">${me.refs.map(r=>`<li class="${r.used?'used':''}"><code>${esc(r.code)}</code><span>${r.used?'已結緣':'可送出'}</span></li>`).join('')}</ul>
- <p><button class="sbtn primary" id="cp-inv"${me.refs.every(r=>r.used)?' disabled':''}>複製邀請文字</button></p></div>
+ <ul class="refs">${me.refs.map(r=>`<li class="${r.used?'used':''}"><code>${esc(r.code)}</code><span>${r.used?'已結緣':'可送出'}</span>${r.used?'':`<button class="sbtn" data-cp-ref="${esc(r.code)}">複製邀請文字</button>`}</li>`).join('')}</ul></div>
  <div class="sec"><h3>兌換結緣碼</h3><p>拿到進階碼或續約碼，在這裡輸入。</p><form id="rd" class="row-in" novalidate><input class="tx" id="rd-code" placeholder="輸入結緣碼"><button class="sbtn" type="submit">兌換</button></form><p class="err" id="rd-err" hidden></p></div>
  <div class="sec"><button class="ghost" id="lo">在這台裝置登出</button></div></div>`;
- $('#cp-inv').addEventListener('click',()=>{const c=me.refs.filter(r=>!r.used).map(r=>r.code);copy(`我最近在用希望學院的「人生掃描儀」，聽三遍真言、親手翻一張牌，看見此刻的自己。送你一組結緣碼：${c[0]}\n${CFG.SITE_URL?'到 '+CFG.SITE_URL+' 輸入就能開通。':'在人生掃描儀網頁輸入就能開通。'}`,'邀請文字已複製')});
+ $('#me').querySelectorAll('[data-cp-ref]').forEach(btn=>btn.addEventListener('click',()=>copy(inviteText(btn.getAttribute('data-cp-ref')),'邀請文字已複製')));
  $('#rd').addEventListener('submit',async e=>{e.preventDefault();const er=$('#rd-err');er.hidden=true;const r=await api('redeem',{token:auth.token,code:$('#rd-code').value});
   if(!r.ok){er.textContent=r.message;er.hidden=false;if(r.code==='BAD_TOKEN'||r.code==='USER_DISABLED')setAuth(null);return}setAuth({token:auth.token,me:r.me});openMe('兌換成功。');toast('兌換成功')});
  let arm=false;$('#lo').addEventListener('click',async e=>{if(!arm){arm=true;e.target.textContent='確定登出？再按一次';setTimeout(()=>{arm=false;if(e.target.isConnected)e.target.textContent='在這台裝置登出'},4000);return}
@@ -710,6 +709,7 @@ async function refreshMe(){if(!GATED||!auth||!auth.token)return;const r=await ap
  if(r.ok)setAuth({token:auth.token,me:r.me});else if(r.code==='BAD_TOKEN'||r.code==='USER_DISABLED'){setAuth(null);toast(r.message)}}
 function logUse(rec){if(GATED&&auth&&auth.token)api('log',{token:auth.token,module:rec.hall,ev:'result'})}
 function inviteCode(){if(!GATED||!auth||!auth.me)return null;const r=auth.me.refs.find(x=>!x.used);return r?r.code:null}
+function inviteText(code){return `我最近在用希望學院的「人生掃描儀」，聽三遍真言、親手翻一張牌，看見此刻的自己。送你一組結緣碼：${code}\n${CFG.SITE_URL?'到 '+CFG.SITE_URL+' 輸入就能開通。':'在人生掃描儀網頁輸入就能開通。'}`}
 $('#me-btn').addEventListener('click',()=>auth&&auth.me?openMe():openJoin());
 if(CFG.MODE==='live')$('#invite-btn').hidden=false;
 let foundInviteCode='';
