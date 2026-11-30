@@ -216,3 +216,15 @@ ALTER TABLE scanner_users
 
 CREATE INDEX IF NOT EXISTS idx_scanner_codes_is_test ON scanner_codes (is_test);
 CREATE INDEX IF NOT EXISTS idx_scanner_users_is_test ON scanner_users (is_test);
+
+-- 指定名單：手機查詢專屬結緣碼；姓名只供後台辨識，不參與查詢比對。
+CREATE TABLE IF NOT EXISTS scanner_whitelist (
+  phone TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  batch TEXT NOT NULL,
+  code TEXT NOT NULL REFERENCES scanner_codes(code),
+  created BIGINT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_scanner_whitelist_batch ON scanner_whitelist(batch);
+ALTER TABLE scanner_whitelist ENABLE ROW LEVEL SECURITY;

@@ -25,6 +25,8 @@ export default function ScannerManager() {
   const [filter, setFilter] = useState<"formal" | "test" | "all">("formal");
   const [includeTest, setIncludeTest] = useState(false);
   const [form, setForm] = useState({ kind: "個人", tier: "註冊", count: "10", cap: "30", days: "", until: "", devices: "2", source: "", custom: "", note: "", isTest: false });
+  const [whitelist, setWhitelist] = useState({ batch: "", tier: "註冊", days: "", devices: "2" });
+  const [whitelistFile, setWhitelistFile] = useState<File | null>(null);
   const [generated, setGenerated] = useState("");
   const [developerCode, setDeveloperCode] = useState("");
   const [message, setMessage] = useState("");
@@ -41,6 +43,23 @@ export default function ScannerManager() {
     try {
       const result = await json("/api/admin/scanner/codes", { method: "POST", body: JSON.stringify(form) });
       setGenerated(result.codes.join("\n")); setMessage(`已產生 ${result.codes.length} 組碼`); await refresh();
+    } catch (error) { setMessage(String(error)); } finally { setBusy(false); }
+  }
+  async function uploadWhitelist(event: React.FormEvent) {
+    event.preventDefault(); setBusy(true); setMessage("");
+    try {
+      if (!whitelistFile) throw new Error("請選擇名單檔案");
+      const body = new FormData();
+      body.append("file", whitelistFile);
+      body.append("batch", whitelist.batch);
+      body.append("tier", whitelist.tier);
+      body.append("days", whitelist.days);
+      body.append("devices", whitelist.devices);
+      const response = await fetch("/api/admin/scanner/whitelist", { method: "POST", body });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "名單匯入失敗");
+      setMessage(`名單總筆數 ${result.total}、成功產生 ${result.created} 組結緣碼、同批重複手機蓋掉 ${result.duplicatesSkipped} 筆。`);
+      await refresh();
     } catch (error) { setMessage(String(error)); } finally { setBusy(false); }
   }
   async function saveSetting(setting: Setting) {
@@ -84,6 +103,16 @@ export default function ScannerManager() {
       <label className="md:col-span-2"><input type="checkbox" checked={form.isTest} onChange={(event) => setForm({ ...form, isTest: event.target.checked, source: event.target.checked ? "DEV-TEST" : "" })} /> 標記為測試碼（來源自動設為 DEV-TEST）</label>
       <button className={button} disabled={busy}>產生結緣碼</button></form>
       {generated && <textarea aria-label="已產生的結緣碼" className={`${field} mt-3 font-mono`} rows={Math.min(12, generated.split("\n").length + 1)} readOnly value={generated} />}
+    </section>
+    <section><h2 className="text-xl font-semibold mb-3">指定名單</h2>
+      <form onSubmit={uploadWhitelist} className="grid md:grid-cols-2 gap-3">
+        <label className="block"><span className="block text-sm mb-1">名單檔案（前兩欄為姓名、手機）</span><input className={field} type="file" accept=".xlsx,.csv" required onChange={(event) => setWhitelistFile(event.target.files?.[0] ?? null)} /></label>
+        <label className="block"><span className="block text-sm mb-1">批次名稱</span><input className={field} type="text" required value={whitelist.batch} onChange={(event) => setWhitelist({ ...whitelist, batch: event.target.value })} /></label>
+        <label className="block"><span className="block text-sm mb-1">開通層級</span><select className={field} value={whitelist.tier} onChange={(event) => setWhitelist({ ...whitelist, tier: event.target.value })}><option>註冊</option><option>進階</option></select></label>
+        <label className="block"><span className="block text-sm mb-1">有效天數（空白＝永久）</span><input className={field} type="number" min="1" value={whitelist.days} onChange={(event) => setWhitelist({ ...whitelist, days: event.target.value })} /></label>
+        <label className="block"><span className="block text-sm mb-1">每人裝置上限</span><input className={field} type="number" min="1" required value={whitelist.devices} onChange={(event) => setWhitelist({ ...whitelist, devices: event.target.value })} /></label>
+        <div className="md:col-span-2"><button className={button} disabled={busy}>上傳名單並產生專屬碼</button></div>
+      </form>
     </section>
     <section><h2 className="text-xl font-semibold mb-3">開發測試碼</h2><div className="flex flex-wrap gap-2">
       <button className={button} disabled={busy} onClick={() => testCodes("seed")}>一鍵產生測試碼組</button>

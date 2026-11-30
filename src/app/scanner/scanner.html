@@ -226,6 +226,7 @@ input.tx,select.tx{width:100%;min-height:48px;font:16px/1.4 var(--sans);backgrou
  <a class="brand" href="#home"><svg viewBox="0 0 600 600" aria-hidden="true" id="brand-m"></svg>人生掃描儀</a>
  <nav class="links" aria-label="模組"><a href="#shanmen">今日運勢</a><a href="#bugua">有問必答</a><a href="#qifu">祈福</a><a href="#fu">轉運</a><a href="#calm">靜心</a><a href="#lamp">光明燈</a><a href="#vow">還願</a><a href="#book">掃描紀錄</a></nav>
  <button class="mebtn" id="me-btn" hidden>結緣開通</button>
+ <a class="sbtn" id="invite-btn" href="#invite" hidden>索取結緣碼</a>
  <div class="seg" role="group" aria-label="聲音"><button data-sound="voice">院長誦念</button><button data-sound="bell">鐘聲版</button><button data-sound="silent">靜音</button></div>
 </div></header>
 
@@ -271,6 +272,11 @@ input.tx,select.tx{width:100%;min-height:48px;font:16px/1.4 var(--sans);backgrou
 <section id="v-result" class="band" hidden><div class="view" id="res"></div></section>
 
 <section id="v-join" class="band" hidden><div class="view"><button class="back" data-home>← 回首頁</button><div id="join"></div></div></section>
+<section id="v-invite" class="band" hidden><div class="view"><button class="back" data-home>← 回首頁</button>
+ <div class="formbox"><div style="color:var(--dim);letter-spacing:.2em">指定名單</div><h2>索取結緣碼</h2><p>如果你在指定名單上，輸入報名時使用的手機號碼，就能查詢專屬結緣碼。</p>
+  <form id="invite-form" novalidate><div class="fld"><label for="invite-phone">手機號碼</label><input class="tx" id="invite-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678"></div><p class="err" id="invite-error" hidden></p><button class="sbtn primary" type="submit">查詢結緣碼</button></form>
+  <div id="invite-result" hidden><p>你的結緣碼是：<code id="invite-code"></code></p><button class="sbtn primary" id="invite-join" type="button">立即結緣</button></div>
+ </div></div></section>
 <section id="v-me" class="band" hidden><div class="view"><button class="back" data-home>← 回首頁</button><div id="me"></div></div></section>
 <section id="v-book" class="band" hidden><div class="view book">
  <button class="back" data-home>← 回首頁</button>
@@ -705,6 +711,14 @@ async function refreshMe(){if(!GATED||!auth||!auth.token)return;const r=await ap
 function logUse(rec){if(GATED&&auth&&auth.token)api('log',{token:auth.token,module:rec.hall,ev:'result'})}
 function inviteCode(){if(!GATED||!auth||!auth.me)return null;const r=auth.me.refs.find(x=>!x.used);return r?r.code:null}
 $('#me-btn').addEventListener('click',()=>auth&&auth.me?openMe():openJoin());
+if(CFG.MODE==='live')$('#invite-btn').hidden=false;
+let foundInviteCode='';
+$('#invite-form').addEventListener('submit',async e=>{e.preventDefault();const er=$('#invite-error'),btn=e.target.querySelector('button[type="submit"]');er.hidden=true;$('#invite-result').hidden=true;foundInviteCode='';btn.disabled=true;btn.textContent='查詢中…';
+ try{const response=await fetch('/api/scanner/invite',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({phone:$('#invite-phone').value})});const result=await response.json();
+  if(!result.ok){er.textContent=result.message||'查詢失敗，請稍後再試。';er.hidden=false;return}
+  foundInviteCode=result.code;$('#invite-code').textContent=result.code;$('#invite-result').hidden=false;
+ }catch(_){er.textContent='連線失敗，請確認網路後再試一次。';er.hidden=false}finally{btn.disabled=false;btn.textContent='查詢結緣碼'}});
+$('#invite-join').addEventListener('click',()=>{if(!foundInviteCode)return;openJoin(null,'reg');$('#j-code').value=foundInviteCode});
 $('#privacy-btn').addEventListener('click',()=>modal(privacyHtml()+'<p><button class="sbtn" data-close>關閉</button></p>'));
 if(CFG.MENTOR_LINE&&/^https:\/\//.test(CFG.MENTOR_LINE))$('#mentor').innerHTML=`希望學院輔導長：<a href="${esc(CFG.MENTOR_LINE)}">LINE 聯絡</a>`;
 
@@ -717,8 +731,8 @@ $('#halls').innerHTML=ROWS.map((row,i)=>{const gs=row.map(id=>GROUPS.find(g=>g[0
  const g=gs[0];return `<section class="band" id="${g[0]}"${bg}><div class="wrap">${gHead(g)}<div class="gates${g[3].length===1?' solo':''}">${g[3].map(gate).join('')}</div></div></section>`}).join('');
 function hud(){const d=new Date();$('#h-date').textContent=`${d.getMonth()+1} 月 ${d.getDate()} 日`;const dd=store.get('daily',null);$('#h-daily').textContent=dd&&dd.date===today()&&dd.rec?'已翻：'+byId[dd.rec.ids[0]].title:'尚未翻牌';$('#h-book').textContent=store.get('book',[]).length+' 次'}
 const ANCH=GROUPS.map(g=>g[0]);
-function show(v){['home','form','result','book','join','me'].forEach(x=>$('#v-'+x).hidden=x!==v);if(v==='home')hud();window.scrollTo(0,0)}
-function route(){const h=location.hash.slice(1);if(h==='book'){renderBook();show('book')}else if(h==='join'&&GATED){if(!$('#v-join').hidden)return;if(!$('#join').innerHTML)openJoin();else show('join')}else if(h==='me'&&GATED){if(!$('#v-me').hidden)return;openMe()}else if(ANCH.includes(h)){show('home');requestAnimationFrame(()=>document.getElementById(h).scrollIntoView())}else if(h!=='scan'){show('home')}}
+function show(v){['home','form','result','book','join','invite','me'].forEach(x=>$('#v-'+x).hidden=x!==v);if(v==='home')hud();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);if(h==='book'){renderBook();show('book')}else if(h==='invite'&&CFG.MODE==='live'){show('invite')}else if(h==='join'&&GATED){if(!$('#v-join').hidden)return;if(!$('#join').innerHTML)openJoin();else show('join')}else if(h==='me'&&GATED){if(!$('#v-me').hidden)return;openMe()}else if(ANCH.includes(h)){show('home');requestAnimationFrame(()=>document.getElementById(h).scrollIntoView())}else if(h!=='scan'){show('home')}}
 addEventListener('hashchange',route);
 $$('[data-home]').forEach(b=>b.addEventListener('click',()=>{location.hash='home';show('home')}));
 const SND={voice:'院長誦念',bell:'鐘聲版',silent:'靜音'};
