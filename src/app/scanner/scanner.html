@@ -637,7 +637,7 @@ async function api(action,p){const req=Object.assign({action,ua:navigator.userAg
  if(CFG.MODE==='demo'){await sleep(350);return HopeCore.handle(demoStore(),req,Date.now(),Math.random)}
  try{const r=await fetch('/api/scanner',{method:'POST',body:JSON.stringify(req),redirect:'follow'});return await r.json()}catch(e){return{ok:false,code:'NET',message:'連線失敗，請確認網路後再試一次。'}}}
 const TIERNAME={free:'免費',member:'結緣',plus:'進階'};
-function myTier(){if(!GATED)return'plus';if(!auth||!auth.me)return'free';if(auth.me.status==='停用')return'disabled';const t=auth.me.tier;return t==='進階'?'plus':t==='註冊'?'member':'expired'}
+function myTier(){if(!GATED)return'plus';if(!auth||!auth.me)return'free';if(auth.me.status==='停用')return'disabled';if(auth.me.developer)return'plus';const t=auth.me.tier;return t==='進階'?'plus':t==='註冊'?'member':'expired'}
 function need(k){return GATED?(CFG.TIER[k]||'free'):'free'}
 function can(k){const n=need(k),t=myTier();if(n==='free')return true;if(t==='plus')return true;return t==='member'&&n==='member'}
 function setAuth(a){auth=a;store.set('auth',a);paintMe();paintLocks()}
