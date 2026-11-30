@@ -45,6 +45,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, created, skipped });
   }
   if (body.action === "developer") {
+    const { count: activeCount, error: countError } = await db.from("scanner_codes")
+      .select("*", { count: "exact", head: true }).eq("source", "DEV-MASTER").eq("is_test", true).eq("status", "啟用");
+    if (countError) return NextResponse.json({ error: countError.message }, { status: 500 });
+    if ((activeCount || 0) >= 10) return NextResponse.json({ error: "已達 10 組開發者測試碼上限，請先在下方停用一組再產生新的" }, { status: 400 });
     const code = "DEV-" + randomBytes(10).toString("hex").toUpperCase();
     const { error } = await db.from("scanner_codes").insert({
       code, kind: "團體", cap: 9999, used: 0, tier: "註冊", days: null, until: null,
@@ -52,9 +56,6 @@ export async function POST(request: Request) {
       note: "開發者測試入口", is_test: true,
     });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    const { error: rotationError } = await db.from("scanner_codes")
-      .update({ status: "停用" }).eq("source", "DEV-MASTER").eq("is_test", true).neq("code", code);
-    if (rotationError) return NextResponse.json({ error: rotationError.message }, { status: 500 });
     return NextResponse.json({ ok: true, code });
   }
   if (body.action === "clear") {

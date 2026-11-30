@@ -65,7 +65,7 @@ export default function ScannerManager() {
     try {
       const result = await json("/api/admin/scanner/test-codes", { method: "POST", body: JSON.stringify({ action }) });
       if (action === "seed") setMessage(`新增 ${result.created.length} 組；已存在略過 ${result.skipped.length} 組。${result.skipped.join("、")}`);
-      if (action === "developer") { setDeveloperCode(result.code); setMessage("開發者測試碼已產生。完整字串僅此頁顯示，請立即複製保存。"); }
+      if (action === "developer") { setDeveloperCode(result.code); setMessage("開發者測試碼已產生，不會影響其他已產生的開發者測試碼（最多可同時 10 組有效）。完整字串僅此頁顯示，請立即複製保存。"); }
       if (action === "clear") { setDeveloperCode(""); setMessage(`已清除測試資料：使用者 ${result.removed.users}、碼 ${result.removed.codes}、裝置 ${result.removed.devices}、紀錄 ${result.removed.logs}；正式碼及使用者數量未變。`); }
       await refresh();
     } catch (error) { setMessage(String(error)); } finally { setBusy(false); }
@@ -87,7 +87,7 @@ export default function ScannerManager() {
     </section>
     <section><h2 className="text-xl font-semibold mb-3">開發測試碼</h2><div className="flex flex-wrap gap-2">
       <button className={button} disabled={busy} onClick={() => testCodes("seed")}>一鍵產生測試碼組</button>
-      <button className={button} disabled={busy} onClick={() => testCodes("developer")}>產生／換發開發者測試碼</button>
+      <button className={button} disabled={busy} onClick={() => testCodes("developer")}>產生新開發者測試碼（最多同時 10 組）</button>
       <button className="rounded border border-red-500 text-red-500 px-4 py-2" disabled={busy} onClick={() => testCodes("clear")}>清除全部測試資料</button>
     </div>{developerCode && <div className="mt-3 border border-amber-500 rounded p-3"><p>開發者測試碼（只在本次顯示）：<code>{developerCode}</code></p><button className="underline" onClick={() => navigator.clipboard.writeText(developerCode)}>複製</button></div>}</section>
     <section><h2 className="text-xl font-semibold mb-3">設定值</h2><div className="space-y-3">{settings.map((setting) => <div key={setting.key} className="grid md:grid-cols-[1fr_1fr_auto] items-end gap-2 border-b pb-3"><label><span className="block text-sm">{setting.label} <code>{setting.key}</code></span><input className={field} value={setting.value} onChange={(event) => setSettings(settings.map((item) => item.key === setting.key ? { ...item, value: event.target.value } : item))} /></label><div className="text-xs text-muted-foreground">{setting.key === "consentVersion" ? "儲存後公開頁會讀取新版本；改版本前請確認告知文字。" : ""}</div><button className={button} disabled={busy} onClick={() => saveSetting(setting)}>儲存</button></div>)}</div></section>
