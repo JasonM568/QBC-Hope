@@ -661,7 +661,8 @@ function openJoin(k,tab){joinTarget=k||null;const v=$('#join');const h=k?HALLS[k
  <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="reg">我有結緣碼</button><button type="button" role="tab" data-tab="login">我已結緣，在這台裝置登入</button></div>
  <form id="j-reg" novalidate>${fld('j-code','結緣碼',1,1,'例如 HOPE-7K3M-Q9XA')}${fld('j-name','姓名或暱稱','text',1,'')}${fld('j-phone','手機','tel',1,'0912345678')}
   <div class="two">${fld('j-line','LINE ID','text',0,'選填')}${fld('j-email','Email','email',0,'選填')}</div>
-  <div class="two">${fld('j-birth','出生年','text',0,'例如 1985，安太歲用得到')}${fld('j-heard','從哪裡知道人生掃描儀','select',0,'','<option value="">請選擇</option>'+CFG.HEARD.map(x=>`<option>${esc(x)}</option>`).join(''))}</div>
+  <div class="two">${fld('j-birth','出生年','text',0,'例如 1985，流年與安太歲用得到')}${fld('j-birthmonth','出生月','select',0,'','<option value="">不填</option>'+Array.from({length:12},(_,i)=>i+1).map(m=>`<option value="${m}">${m} 月</option>`).join(''))}</div>
+  <div class="two">${fld('j-heard','從哪裡知道人生掃描儀','select',0,'','<option value="">請選擇</option>'+CFG.HEARD.map(x=>`<option>${esc(x)}</option>`).join(''))}</div>
   ${privacyHtml()}<label class="agree"><input type="checkbox" id="j-ok"> 我已閱讀並同意上述個人資料告知事項</label>
   <p class="err" id="j-err" hidden></p><button class="go" type="submit">結緣開通</button></form>
  <form id="j-login" novalidate hidden>${fld('j-lcode','當初結緣時用的結緣碼',1,1,'')}${fld('j-lphone','手機','tel',1,'0912345678')}<p class="hint">每個人最多可以在 2 台裝置使用。</p><p class="err" id="j-lerr" hidden></p><button class="go" type="submit">登入</button></form></div>`;
@@ -672,7 +673,7 @@ function openJoin(k,tab){joinTarget=k||null;const v=$('#join');const h=k?HALLS[k
  $('#j-reg').addEventListener('submit',async e=>{e.preventDefault();const er=$('#j-err'),btn=e.target.querySelector('.go');er.hidden=true;
   if(!$('#j-ok').checked){er.textContent='請先閱讀並勾選同意個人資料告知事項。';er.hidden=false;return}
   btn.disabled=true;btn.textContent='結緣中…';
-  const r=await api('register',{code:$('#j-code').value,consent:CFG.CONSENT_VERSION,profile:{name:$('#j-name').value,phone:$('#j-phone').value,line:$('#j-line').value,email:$('#j-email').value,birth:$('#j-birth').value,heard:$('#j-heard').value}});
+  const r=await api('register',{code:$('#j-code').value,consent:CFG.CONSENT_VERSION,profile:{name:$('#j-name').value,phone:$('#j-phone').value,line:$('#j-line').value,email:$('#j-email').value,birth:$('#j-birth').value,birthMonth:$('#j-birthmonth').value,heard:$('#j-heard').value}});
   btn.disabled=false;btn.textContent='結緣開通';if(!r.ok){er.textContent=r.message;er.hidden=false;return}
   setAuth({token:r.token,me:r.me});joined(true)});
  $('#j-login').addEventListener('submit',async e=>{e.preventDefault();const er=$('#j-lerr'),btn=e.target.querySelector('.go');er.hidden=true;btn.disabled=true;btn.textContent='登入中…';
@@ -690,12 +691,29 @@ function openMe(msg){if(!auth||!auth.me){openJoin();return}const me=auth.me,t=me
  $('#me').innerHTML=`<div class="formbox"><div style="color:var(--dim);letter-spacing:.2em">我的結緣</div><h2>${esc(me.name)}</h2>
  ${msg?`<p class="note">${msg}</p>`:''}
  <dl class="kv"><dt>目前層級</dt><dd>${t==='已到期'?'<span style="color:var(--red)">已到期</span>':t}</dd><dt>結緣有效期</dt><dd>${exp}</dd><dt>進階（光明燈區）</dt><dd>${t==='進階'?pl:'尚未開通'}</dd></dl>
- <div class="sec" style="margin-top:22px"><h3>我的推薦碼</h3><p>把推薦碼送給朋友，每組可讓一位新朋友結緣。已推薦 <b style="color:var(--gold)">${me.refCount}</b> 位，滿 ${me.refNeed} 位就開通${me.rewardTier}${me.rewardDays>0?me.rewardDays+" 天":"（永久）"}。</p>
+ <div class="sec" style="margin-top:22px"><h3>個人資料</h3>
+  <dl class="kv"><dt>手機</dt><dd>${esc(me.phone)}</dd><dt>LINE ID</dt><dd>${esc(me.line)||'未填'}</dd><dt>Email</dt><dd>${esc(me.email)||'未填'}</dd><dt>出生年月</dt><dd>${me.birth?esc(me.birth)+' 年'+(me.birthMonth?' '+esc(me.birthMonth)+' 月':''):'未填'}</dd></dl>
+  <button class="ghost" type="button" id="me-edit-btn">編輯個人資料</button>
+  <form id="me-edit" novalidate hidden>${fld('me-name','姓名或暱稱','text',1,'')}${fld('me-phone','手機','tel',1,'0912345678')}
+   <div class="two">${fld('me-line','LINE ID','text',0,'選填')}${fld('me-email','Email','email',0,'選填')}</div>
+   <div class="two">${fld('me-birth','出生年','text',0,'例如 1985，流年與安太歲用得到')}${fld('me-birthmonth','出生月','select',0,'','<option value="">不填</option>'+Array.from({length:12},(_,i)=>i+1).map(m=>`<option value="${m}"${String(m)===String(me.birthMonth)?' selected':''}>${m} 月</option>`).join(''))}</div>
+   <div class="two">${fld('me-heard','從哪裡知道人生掃描儀','select',0,'','<option value="">請選擇</option>'+CFG.HEARD.map(x=>`<option${x===me.heard?' selected':''}>${esc(x)}</option>`).join(''))}</div>
+   <p class="err" id="me-edit-err" hidden></p><div style="display:flex;gap:10px"><button class="go" type="submit">儲存</button><button class="ghost" type="button" id="me-edit-cancel">取消</button></div></form>
+ </div>
+ <div class="sec"><h3>我的推薦碼</h3><p>把推薦碼送給朋友，每組可讓一位新朋友結緣。已推薦 <b style="color:var(--gold)">${me.refCount}</b> 位，滿 ${me.refNeed} 位就開通${me.rewardTier}${me.rewardDays>0?me.rewardDays+" 天":"（永久）"}。</p>
  <div class="meter"><i style="width:${Math.min(100,me.refCount/me.refNeed*100)}%"></i></div>
  <ul class="refs">${me.refs.map(r=>`<li class="${r.used?'used':''}"><code>${esc(r.code)}</code><span>${r.used?'已結緣':'可送出'}</span>${r.used?'':`<button class="sbtn" data-cp-ref="${esc(r.code)}">複製邀請文字</button>`}</li>`).join('')}</ul></div>
  <div class="sec"><h3>兌換結緣碼</h3><p>拿到進階碼或續約碼，在這裡輸入。</p><form id="rd" class="row-in" novalidate><input class="tx" id="rd-code" placeholder="輸入結緣碼"><button class="sbtn" type="submit">兌換</button></form><p class="err" id="rd-err" hidden></p></div>
  <div class="sec"><button class="ghost" id="lo">在這台裝置登出</button></div></div>`;
  $('#me').querySelectorAll('[data-cp-ref]').forEach(btn=>btn.addEventListener('click',()=>copy(inviteText(btn.getAttribute('data-cp-ref')),'邀請文字已複製')));
+ $('#me-name').value=me.name;$('#me-phone').value=me.phone;$('#me-line').value=me.line;$('#me-email').value=me.email;$('#me-birth').value=me.birth;
+ $('#me-edit-btn').addEventListener('click',()=>{$('#me-edit').hidden=!$('#me-edit').hidden;$('#me-edit-btn').hidden=!$('#me-edit').hidden});
+ $('#me-edit-cancel').addEventListener('click',()=>{$('#me-edit').hidden=true;$('#me-edit-btn').hidden=false});
+ $('#me-edit').addEventListener('submit',async e=>{e.preventDefault();const er=$('#me-edit-err'),btn=e.target.querySelector('.go');er.hidden=true;btn.disabled=true;btn.textContent='儲存中…';
+  const r=await api('updateProfile',{token:auth.token,profile:{name:$('#me-name').value,phone:$('#me-phone').value,line:$('#me-line').value,email:$('#me-email').value,birth:$('#me-birth').value,birthMonth:$('#me-birthmonth').value,heard:$('#me-heard').value}});
+  btn.disabled=false;btn.textContent='儲存';
+  if(!r.ok){er.textContent=r.message;er.hidden=false;if(r.code==='BAD_TOKEN'||r.code==='USER_DISABLED')setAuth(null);return}
+  setAuth({token:auth.token,me:r.me});openMe('個人資料已更新。');toast('已更新')});
  $('#rd').addEventListener('submit',async e=>{e.preventDefault();const er=$('#rd-err');er.hidden=true;const r=await api('redeem',{token:auth.token,code:$('#rd-code').value});
   if(!r.ok){er.textContent=r.message;er.hidden=false;if(r.code==='BAD_TOKEN'||r.code==='USER_DISABLED')setAuth(null);return}setAuth({token:auth.token,me:r.me});openMe('兌換成功。');toast('兌換成功')});
  let arm=false;$('#lo').addEventListener('click',async e=>{if(!arm){arm=true;e.target.textContent='確定登出？再按一次';setTimeout(()=>{arm=false;if(e.target.isConnected)e.target.textContent='在這台裝置登出'},4000);return}
@@ -755,7 +773,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-hall]');if
  $('#f-mn').textContent=m.name+'．'+m.purpose;$('#f-mz').textContent=disp(m.zh);$('#f-mr').textContent=m.roman;
  $('#f-fields').innerHTML=h.fields.map(fieldHtml).join('')+'<p class="err" id="f-err" hidden></p>';
  if(k==='vow'){const book=store.get('book',[]).filter(r=>r.ids&&r.ids.length);$('#fx-ref').innerHTML='<option value="">不連結</option>'+book.map(r=>{const d=new Date(r.ts);return `<option value="${r.id}">${d.getMonth()+1}/${d.getDate()} ${esc(HALLS[r.hall].name)}：${esc(r.ids.map(i=>byId[i].title).join('．'))}</option>`}).join('')}
- if(k==='taisui'){const by=$('#fx-by');by.addEventListener('input',()=>{const y=parseInt(by.value,10);if(y>1900&&y<2100)$('#fx-zod').value=ZOD[(y-4)%12]})}
+ if(k==='taisui'){const by=$('#fx-by');const fillZod=()=>{const y=parseInt(by.value,10);if(y>1900&&y<2100)$('#fx-zod').value=ZOD[(y-4)%12]};by.addEventListener('input',fillZod);
+  if(auth&&auth.me&&auth.me.birth){by.value=auth.me.birth;fillZod()}}
  $('#au').preload='auto';location.hash='scan';show('form');const first=$('#f-fields input,#f-fields textarea');if(first)setTimeout(()=>first.focus(),50)});
 $('#f').addEventListener('submit',e=>{e.preventDefault();const h=HALLS[curHall],data={};
  for(const f of h.fields){const v=($('#fx-'+f.id).value||'').trim();if(f.req&&!v){const er=$('#f-err');er.textContent='請先填寫「'+f.label.replace(/？$/,'')+'」';er.hidden=false;$('#fx-'+f.id).focus();return}if(v)data[f.id]=v}

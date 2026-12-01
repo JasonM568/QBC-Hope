@@ -10,7 +10,7 @@ export const HopeCore = (function () {
       ['days', '有效天數'], ['until', '到期日'], ['devices', '每人裝置上限'], ['source', '來源標籤'], ['status', '狀態'],
       ['owner', '推薦人編號'], ['created', '建立時間'], ['note', '備註']] },
     users: { sheet: '使用者', cols: [
-      ['uid', '使用者編號'], ['name', '姓名'], ['phone', '手機'], ['line', 'LINE ID'], ['email', 'Email'], ['birth', '出生年'],
+      ['uid', '使用者編號'], ['name', '姓名'], ['phone', '手機'], ['line', 'LINE ID'], ['email', 'Email'], ['birth', '出生年'], ['birthMonth', '出生月'],
       ['heard', '得知管道'], ['code', '結緣碼'], ['source', '來源標籤'], ['tier', '層級'], ['exp', '到期日'], ['plusExp', '進階到期日'], ['devices', '裝置上限'],
       ['referrer', '推薦人編號'], ['refCount', '推薦人數'], ['status', '狀態'], ['consent', '同意版本'], ['created', '結緣時間'], ['lastSeen', '最後使用']] },
     devices: { sheet: '裝置', cols: [['token', '裝置憑證'], ['uid', '使用者編號'], ['ua', '裝置資訊'], ['created', '建立時間'], ['lastSeen', '最後使用']] },
@@ -39,6 +39,11 @@ export const HopeCore = (function () {
     return s;
   }
   function sameCode(a, b) { return String(a).replace(/-/g, '') === String(b).replace(/-/g, ''); }
+  function parseBirth(pr, now) {
+    var birth = String(pr.birth || '').trim(); if (birth && !(/^\d{4}$/.test(birth) && +birth > 1900 && +birth <= new Date(now).getFullYear())) throw err('BIRTH', '出生年請填四位數字，例如 1985。');
+    var birthMonth = String(pr.birthMonth || '').trim(); if (birthMonth && !/^(0?[1-9]|1[0-2])$/.test(birthMonth)) throw err('BIRTH_MONTH', '出生月請填 1 到 12。');
+    return { birth: birth, birthMonth: birthMonth ? String(+birthMonth) : '' };
+  }
   function num(v, d) { var n = Number(v); return isFinite(n) && String(v) !== '' ? n : d; }
   function cfg(store) { var s = (store.settings && store.settings()) || {}; var o = {}; for (var k in DEFAULTS) o[k] = s[k] != null && s[k] !== '' ? (typeof DEFAULTS[k] === 'number' ? num(s[k], DEFAULTS[k]) : String(s[k])) : DEFAULTS[k]; return o; }
 
@@ -62,7 +67,8 @@ export const HopeCore = (function () {
     var originalCode = store.find('codes', function (r) { return sameCode(r.code, u.code); });
     var refs = store.all('codes').filter(function (r) { return r.owner === u.uid && r.kind === '推薦'; })
       .map(function (r) { return { code: r.code, used: num(r.used, 0) >= num(r.cap, 1) }; });
-    return { uid: u.uid, name: u.name, tier: effTier(u, now), exp: num(u.exp, 0), plusExp: u.tier === '進階' ? num(u.plusExp, 0) : -1, refs: refs, refCount: num(u.refCount, 0), refNeed: c.refNeed, rewardTier: c.rewardTier, rewardDays: c.rewardDays,
+    return { uid: u.uid, name: u.name, phone: u.phone, line: u.line || '', email: u.email || '', birth: u.birth || '', birthMonth: u.birthMonth || '', heard: u.heard || '',
+      tier: effTier(u, now), exp: num(u.exp, 0), plusExp: u.tier === '進階' ? num(u.plusExp, 0) : -1, refs: refs, refCount: num(u.refCount, 0), refNeed: c.refNeed, rewardTier: c.rewardTier, rewardDays: c.rewardDays,
       isTest: u.isTest === true, developer: !!(u.isTest === true && u.source === 'DEV-MASTER' && originalCode && originalCode.obj.isTest === true && originalCode.obj.source === 'DEV-MASTER' && originalCode.obj.status === '啟用'), status: u.status };
   }
   function makeRefs(store, u, now, rand) {
@@ -90,7 +96,7 @@ export const HopeCore = (function () {
     var name = String(pr.name || '').trim(); if (!name || name.length > 30) throw err('NAME', '請填寫姓名或暱稱（30 字以內）。');
     var phone = normPhone(pr.phone); if (!/^09\d{8}$/.test(phone)) throw err('PHONE', '手機號碼格式不正確，例如 0912345678。');
     var email = String(pr.email || '').trim(); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw err('EMAIL', 'Email 格式不正確。');
-    var birth = String(pr.birth || '').trim(); if (birth && !(/^\d{4}$/.test(birth) && +birth > 1900 && +birth <= new Date(now).getFullYear())) throw err('BIRTH', '出生年請填四位數字，例如 1985。');
+    var bd = parseBirth(pr, now);
     var code = normCode(p.code);
     var cr = store.find('codes', function (r) { return sameCode(r.code, code); });
     if (cr && cr.obj.kind === '推薦' && cr.obj.owner) {
@@ -103,7 +109,7 @@ export const HopeCore = (function () {
     var row;
     try { row = await store.claimCode(cr ? cr.obj.code : code, now); }
     catch (e) { if (CODE_MSG[e.message]) throw err(e.message, CODE_MSG[e.message]); throw e; }
-    var u = { uid: uid, name: name, phone: phone, line: String(pr.line || '').trim().slice(0, 40), email: email, birth: birth, heard: String(pr.heard || '').slice(0, 30),
+    var u = { uid: uid, name: name, phone: phone, line: String(pr.line || '').trim().slice(0, 40), email: email, birth: bd.birth, birthMonth: bd.birthMonth, heard: String(pr.heard || '').slice(0, 30),
       code: code, source: row.source || '', tier: row.tier || '註冊', exp: expFrom(row, now), plusExp: '', devices: num(row.devices, 2) || 2,
       referrer: row.kind === '推薦' ? row.owner : '', refCount: 0, status: '啟用', consent: c.consentVersion, created: now, lastSeen: now, isTest: row.isTest === true };
     if (u.tier === '進階') { var pe = expFrom(row, now); u.plusExp = pe || ''; u.exp = pe ? Math.max(pe, now + c.refDays * DAY) : 0; }
@@ -160,6 +166,19 @@ export const HopeCore = (function () {
     for (var k in patch) u[k] = patch[k];
     return { me: out(store, u, now) };
   }
+  function updateProfile(store, p, now) {
+    var x = byToken(store, p.token), pr = p.profile || {};
+    var name = String(pr.name || '').trim(); if (!name || name.length > 30) throw err('NAME', '請填寫姓名或暱稱（30 字以內）。');
+    var phone = normPhone(pr.phone); if (!/^09\d{8}$/.test(phone)) throw err('PHONE', '手機號碼格式不正確，例如 0912345678。');
+    var email = String(pr.email || '').trim(); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw err('EMAIL', 'Email 格式不正確。');
+    var bd = parseBirth(pr, now);
+    var dup = store.find('users', function (r) { return normPhone(r.phone) === phone; });
+    if (dup && dup.row !== x.u.row) throw err('DUP', '這支手機已經被其他帳號使用。');
+    var patch = { name: name, phone: phone, line: String(pr.line || '').trim().slice(0, 40), email: email, birth: bd.birth, birthMonth: bd.birthMonth, heard: String(pr.heard || '').slice(0, 30) };
+    store.update('users', x.u.row, patch);
+    var u = x.u.obj; for (var k in patch) u[k] = patch[k];
+    return { me: out(store, u, now) };
+  }
   function log(store, p, now) {
     var x = byToken(store, p.token);
     store.insert('logs', { time: now, uid: x.u.obj.uid, module: String(p.module || '').slice(0, 30), ev: String(p.ev || '').slice(0, 20) });
@@ -194,7 +213,8 @@ export const HopeCore = (function () {
     var a = req && req.action;
     try {
       var r = a === 'register' ? await register(store, req, now, rand) : a === 'login' ? login(store, req, now, rand) : a === 'verify' ? verify(store, req, now)
-        : a === 'redeem' ? await redeem(store, req, now) : a === 'log' ? log(store, req, now) : a === 'logout' ? logout(store, req) : null;
+        : a === 'redeem' ? await redeem(store, req, now) : a === 'log' ? log(store, req, now) : a === 'logout' ? logout(store, req)
+        : a === 'updateProfile' ? updateProfile(store, req, now) : null;
       if (!r) throw err('ACTION', '未知的操作。');
       r.ok = true; return r;
     } catch (e) { return { ok: false, code: e.code || 'ERROR', message: e.code ? e.message : '系統忙碌，請稍後再試。' }; }
